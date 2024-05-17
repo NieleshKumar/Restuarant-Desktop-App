@@ -103,7 +103,7 @@ const SideBar = () => {
                 let menuClass = data.classsChange;
                   if(menuClass === "menu-title"){
                     return(
-                        <li className={menuClass}>{data.title}</li>
+                        <li key={index} className={menuClass}>{data.title}</li>
                     )
                   }else{
                     return(				

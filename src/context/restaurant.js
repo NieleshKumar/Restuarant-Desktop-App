@@ -1,0 +1,277 @@
+import React, { useContext, useEffect, useState } from 'react'
+import secureLocalStorage from "react-secure-storage"
+
+// import { ApiClient } from '../../utilities/ApiConstants'
+import AuthContext, { useAuthContext } from './auth'
+import { isEqual } from 'lodash'
+import { BASE_USER_DATA } from '../utilities/constants'
+import useApiClient, { BAD_REQUEST } from '../api/ApiClient'
+
+const Context = React.createContext({})
+const Provider = props => {
+  const { logout, userData, setUserData, updateUser } = useAuthContext()
+  const {ApiClient}  = useApiClient()
+  const intialUserData = {...BASE_USER_DATA, ...userData?.restaurantLogin}
+  const [editedUserData, setEditedUserData] = useState({...BASE_USER_DATA, ...userData?.restaurantLogin})
+  const [userEdited, setUserEdited] = useState(false)
+  const [savingUser, setSavingUser] = useState(false)
+ 
+  const [printer, setPrinter] = useState()
+  const [notificationToken, setNotificationToken] = useState()
+  const [selectedRestaurant, setSelectedRestaurant] = useState(0)
+  
+  const [online, setOnline] = useState(userData?.restaurantLogin?.isAvailable)
+  const [rushHour, setRushHour] = useState(userData?.restaurantLogin?.rushHour)
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
+  const [pendingOrders, setPendingOrders] = useState([])
+  const [bankInfoUpdated, setBankInfoUpdated] = useState(false)
+  const [reportIssue, setReportIssue] = useState(null)
+  let restaurantId = userData?.restaurantLogin?.restaurantId
+
+
+  useEffect(() => {
+    setUserEdited(!isEqual(intialUserData,editedUserData))
+      
+  },[editedUserData])
+
+  useEffect(() => {
+    ;(async () => {
+      const printerStr = await secureLocalStorage.getItem('printer')
+      if (printerStr) setPrinter(JSON.parse(printerStr))
+    })()
+  }, [])
+  const {
+    // loading,
+    // error,
+    // data,
+    subscribeToMore,
+    // refetch,
+    networkStatus
+  } = {
+    // loading: null,
+    // error: null,
+    // data: fakeData?.data,
+    subscribeToMore: null,
+    // refetch: null,
+    networkStatus: null
+  }
+  // useQuery(
+  //   gql`
+  //     ${orders}
+  //   `,
+  //   { fetchPolicy: 'network-only', pollInterval: 15000, onError }
+  // )
+
+  const fetchOrders = async () => {
+    setLoading(true)
+    if(!restaurantId){
+      try {
+        restaurantId = await secureLocalStorage.getItem('restaurantId')
+      } catch (error) {
+      }
+    }
+
+    if(!restaurantId && userData){
+      console.log(77)
+      logout()
+    } else{
+      try{
+        ApiClient.get(`orders/restaurantOrders/${restaurantId}`)
+        .then(res =>{
+
+           setData(res?.data)
+          })
+        .catch(err => {
+          // Alert("Failed to get orders")
+          // setError(err?.message)
+          if(err?.code === BAD_REQUEST){
+            logout()
+          }
+          console.log('err',err)
+          // console.log(JSON.parse(JSON.stringify(err)))
+        })
+        .finally(() => {
+          setLoading(false)
+        })
+      }catch(error){
+        console.log(error)
+      }
+    }
+  }
+
+  const updateUserInfo = () => {
+    setLoading(true)
+    return new Promise((resolve, reject) => { 
+      ApiClient.post('/businessAuth/updateInfo', {
+        restId: restaurantId,
+        data: editedUserData
+      }).then(async res => {
+        let tempUser = {...userData}
+        tempUser.restaurantLogin = editedUserData
+        updateUser(tempUser)
+        setLoading(false)
+        resolve(res)
+      }).catch(err => {
+        setLoading(false)
+        reject(false)
+      })
+     })
+  }
+
+  const saveReportedIssue = () => {
+    setLoading(true)
+    return new Promise((resolve, reject) => { 
+      ApiClient.post('/reportIssue', {
+        userInfo: userData,
+        appType: 'restaunrant',
+        reportIssue,
+        timeStamp: new Date().valueOf()
+        
+      }).then(res => {
+        setLoading(false)
+        resolve(res)
+      }).catch(err => {
+        setLoading(false)
+        reject(false)
+      })
+     })
+  }
+
+
+  useEffect(() => {
+    if(userData){
+      fetchOrders()
+    }
+  },[userData])
+
+  function onError(error) {
+    console.log(JSON.stringify(error))
+  }
+  let unsubscribe = null
+  useEffect(() => {
+    return () => {
+      unsubscribe && unsubscribe()
+    }
+  }, [])
+
+  useEffect(() => {
+    // subscribeToMoreOrders()
+  }, [])
+
+  useEffect(() => {
+    async function GetToken() {
+      const result = await secureLocalStorage.getItem('notification-token')
+      if (result) {
+        setNotificationToken(JSON.parse(result))
+      } else {
+        setNotificationToken(null)
+      }
+    }
+    GetToken()
+  }, [])
+
+
+  const backgroundColor = () => {
+    if (rushHour && online) {
+      return null
+    } else if (online) {
+      return null
+    } else {
+      return 'black'
+    }
+    // const k = fakeData
+  }
+
+  const updateOnline = (value) => {
+    if (!value) {
+      setRushHour(false)
+      
+    }
+    // console.log(restaurantId)
+    // console.log({
+    //   restId : restaurantId,
+    //   isAvailable: value,
+    //   rushHour: false
+    // })
+    ApiClient.put(`business/availability`,{
+      restId : restaurantId,
+      isAvailable: value,
+      rushHour: false
+    }).then(res => console.log('res',res.data))
+    .catch(err => console.log('err1',err?.message))
+
+    setOnline(value)
+  }
+
+  const updateRuhsHour = async (value) => {
+    // if(online){
+      console.log({rushHour})
+      ApiClient.put(`business/availability`,{
+        restId: restaurantId,
+        isAvailable: online,
+        rushHour: value
+      }).then(res => { setRushHour(value)})
+      .catch(err => console.log('err2',err?.response  ))
+    // }
+  }
+
+  const verifyAccountOTP = (otp) => {
+    setLoading(true)
+    return new Promise((resolve, reject) => { 
+      ApiClient.post('/business/verifyAccountOTP',{restaurantId, otp})
+      .then(res => {
+        setLoading(false)
+        resolve(true)
+      }).catch(err => {
+        setLoading(false)
+        reject(false)
+
+      })
+     })
+  }
+
+  return (
+    <Context.Provider
+      value={{
+        loading,
+        error,
+        data,
+        setData,
+        refetch:  fetchOrders,
+        networkStatus,
+        printer,
+        setPrinter,
+        notificationToken,
+        online,
+        setOnline,
+        rushHour,
+        setRushHour,
+        backgroundColor,
+        updateOnline,
+        updateRuhsHour,
+        pendingOrders,
+        setPendingOrders,
+        selectedRestaurant,
+        setSelectedRestaurant,
+        editedUserData,
+        setEditedUserData,
+        userEdited,
+        setUserEdited,
+        savingUser,
+        setSavingUser,
+        bankInfoUpdated,
+        setBankInfoUpdated,
+        updateUserInfo,
+        verifyAccountOTP,
+        reportIssue,
+        setReportIssue,
+        saveReportedIssue
+      }}>
+      {props.children}
+    </Context.Provider>
+  )
+}
+export const useRestaurantContext = () => useContext(Context)
+export default { Context, Provider }

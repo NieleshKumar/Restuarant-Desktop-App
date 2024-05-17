@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { Logout } from '../../../store/actions/AuthActions';
 import { isAuthenticated } from '../../../store/selectors/AuthSelectors';
+import { useAuthContext } from '../../../context/auth';
 
 
 function withRouter(Component) {
@@ -11,6 +12,7 @@ function withRouter(Component) {
     let location = useLocation();
     let navigate = useNavigate();
     let params = useParams();
+   
     return (
       <Component
         {...props}
@@ -23,11 +25,14 @@ function withRouter(Component) {
 }
 
 function LogoutPage(props){
+  const {logout} = useAuthContext()
   const dispatch = useDispatch();
 	const navigate = useNavigate();
     function onLogout() {
 		//console.log('------------khelesh-------');
-       dispatch(Logout(navigate));
+      //  dispatch(Logout(navigate));
+      console.log(34)
+      logout()
 	   //dispatch(Logout());
        //window.location.reload();
     }

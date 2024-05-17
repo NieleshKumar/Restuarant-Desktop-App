@@ -56,7 +56,7 @@ function MainNouiSlider() {
   //     }
   //   });
 
-   });
+   },[]);
 
   return (
     <Fragment>

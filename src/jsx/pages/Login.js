@@ -1,44 +1,54 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { connect, useDispatch } from 'react-redux';
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { loadingToggleAction,loginAction,
 } from '../../store/actions/AuthActions';
 
 //
-
+import secureLocalStorage from "react-secure-storage"
 import logo from '../../images/logo-full.png'
 import bgimage from '../../images/login-img/pic-5.jpg';
+import useLogin from '../../api/useLogin';
 
 function Login (props) {
 	const navigate = useNavigate();
-    const [email, setEmail] = useState('demo@example.com');
-    let errorsObj = { email: '', password: '' };
-    const [errors, setErrors] = useState(errorsObj);
-    const [password, setPassword] = useState('123456');
+	const {
+		onLogin,
+		isValid,
+		loading,
+		errors,
+		setPassword,
+		setUserName,
+		username,
+		password,
+		setErrors
+	  } = useLogin()
+    const  [errorsObj, setErrorsObj] = useState ({ username: '', password: '' })
     const dispatch = useDispatch();
 
-    function onLogin(e) {
+    function handleLogin(e) {
         e.preventDefault();
         let error = false;
         const errorObj = { ...errorsObj };
-        if (email === '') {
-            errorObj.email = 'Email is Required';
+        if (username === '') {
+            errorObj.username = 'UserName is Required';
             error = true;
         }
         if (password === '') {
             errorObj.password = 'Password is Required';
             error = true;
         }
-        setErrors(errorObj);
+        setErrorsObj(errorObj);
+		setErrors(errorObj)
         if (error) {
 			return ;
 		}
-		
-		dispatch(loadingToggleAction(true));
+		onLogin()
+		// dispatch(loadingToggleAction(true));
 
-		dispatch(loginAction(email, password, navigate));
+		// dispatch(loginAction(username, password, navigate));
 		
-		/* dispatch(loginAction(email, password, props.history)).then((result) => {
+		/* dispatch(loginAction(username, password, props.history)).then((result) => {
 			if(typeof(result) != 'undefined' && result != null && result.registered == true){
 				navigate('/dashboard');
 			}
@@ -46,6 +56,22 @@ function Login (props) {
 		
 		//navigate('/dashboard');
     }
+
+
+	const checkLocalCreds = async () => {
+		let storedCreds = await secureLocalStorage.getItem('creds')
+		// console.log('storedCreds',storedCreds)
+		if(storedCreds){
+		  storedCreds = JSON.parse(storedCreds)
+		  let storedUserName = storedCreds?.username
+		  let storedPassword = storedCreds?.password
+		  setUserName(storedUserName)
+		  setPassword(storedPassword)
+		}
+	  }
+	  useEffect(() => {
+		checkLocalCreds()
+	  },[])
 
   return (
         
@@ -77,16 +103,16 @@ function Login (props) {
 												{props.successMessage}
 											</div>
 										)}
-										<form onSubmit={onLogin}>
+										<form onSubmit={handleLogin}>
 											<div className="mb-3">
-												<label className="mb-1"><strong>Email Address</strong></label>
-												<input type="email" className="form-control" value={email} onChange={(e) => setEmail(e.target.value)} />
-												{errors.email && <div className="text-danger fs-12">{errors.email}</div>}
+												<label className="mb-1"><strong>UserName</strong></label>
+												<input type="username" className="form-control" value={username} onChange={(e) => setUserName(e.target.value)} />
+												{errors?.username && <div className="text-danger fs-12">{errors?.username}</div>}
 											</div>
 											<div className="mb-3">
 												<label className="mb-1"><strong>Password</strong></label>
 												<input type="password" className="form-control" value={password} onChange={(e) => setPassword(e.target.value)} />
-													{errors.password && <div className="text-danger fs-12">{errors.password}</div>}
+													{errors?.password && <div className="text-danger fs-12">{errors?.password}</div>}
 											</div>
 											<div className="row d-flex justify-content-between mt-4 mb-2">
 												<div className="mb-3">
@@ -103,7 +129,7 @@ function Login (props) {
 												<button type="submit" className="btn btn-primary btn-block">Sign Me In</button>
 											</div>
 										</form>
-										<div className="text-center my-3">
+										{/* <div className="text-center my-3">
 											<span className="dlab-sign-up style-1">Continue With</span>
 										</div>
 										<div className="mb-3 dlab-signup-icon">
@@ -113,7 +139,7 @@ function Login (props) {
 										</div>
 										<div className="text-center">
 											<span>Don't have an account <NavLink to="/page-register" className="text-primary"> Sign up</NavLink></span>
-										</div>
+										</div> */}
 									</div>
 								</div>
 							</div>

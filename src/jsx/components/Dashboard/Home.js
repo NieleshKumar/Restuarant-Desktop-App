@@ -16,6 +16,7 @@ import Pic1 from './../../../images/popular-img/review-img/pic-1.jpg';
 import Pic2 from './../../../images/popular-img/review-img/pic-2.jpg';
 import Pic3 from './../../../images/popular-img/review-img/pic-3.jpg';
 import BannerPic from './../../../images/banner-img/pic-2.jpg';
+import secureLocalStorage from "react-secure-storage"
 
 const orderBlog = [
 	{id: 1, image:Pic1, number: 1},
@@ -57,6 +58,12 @@ const Home = () => {
         });
         setState({orderBlog : temp});
 	}
+
+	const getlocal = async() => {
+		const data = await secureLocalStorage.getItem('userData')
+	}
+
+	getlocal()
 
 	return(
 		<>
@@ -158,7 +165,7 @@ const Home = () => {
 													<span>x1</span>
 													<div className="quntity">
 														<button data-decrease onClick={()=> handleCountMinus(item.id)}>-</button>
-														<input data-value type="text" value={item.number}   />
+														<input data-value type="text" value={item.number}  onChange={() => {}} />
 														<button data-increase onClick={()=> handleCountAdd(item.id)}>+</button>
 													</div>
 												</div>
