@@ -1,15 +1,13 @@
 import { async } from "validate.js"
-import useApiClient, { multiPartHeader } from "../../../utilities/ApiConstants"
+// import useApiClient, { multiPartHeader } from "../../../utilities/ApiConstants"
 import { useContext, useEffect, useState } from "react"
-import { fakeItemData, fakephoto } from "../../../utilities/fakeData"
 import axios from "axios"
 import { useMenuContext } from "../../context/menu"
-import { IMAGES_URL, MENU_URL } from "../../../utilities/constants"
-import { AuthContext } from "../../context"
-import { FlashMessage } from "../../../components"
+import { IMAGES_URL, MENU_URL } from "../../utilities/constants"
 import { menuToImageMapper } from "../../utilities/commonUtilities"
 import secureLocalStorage from "react-secure-storage"
 import { useAuthContext } from "../../context/auth"
+import useApiClient, { multiPartHeader } from "../ApiClient"
 
 
 
@@ -87,7 +85,6 @@ export default function useMenuApi() {
     const updateMenu = async () => {
         setSavingMenu(true)
         try {
-            console.log('updating')
             let res = await WorkerClient.post('/business/updateMenu', {
                 "type": "menu",
                 "data": {
@@ -98,13 +95,13 @@ export default function useMenuApi() {
             await secureLocalStorage.setItem('menu',JSON.stringify(menu))
             setSavingMenu(false)
             setMenuUpdated(false)
-            FlashMessage({ message: "Saved Successfully" })
+            swal("Menu Updated successfully", "Menu has been  updated successfully", "success")
             setNeedToUpdateMenu(false)
             return res?.status === 200
         } catch (error) {
-            FlashMessage({ message: "Failed to Save" })
             setSavingMenu(false)
             setNeedToUpdateMenu(false)
+            swal("Update failed", "Please try again later", "error")
             return false
         } 
     }
@@ -142,11 +139,11 @@ export default function useMenuApi() {
             await secureLocalStorage.setItem('menu',JSON.stringify(tempMenu))
             setSavingMenu(false)
             setMenuUpdated(false)
-            FlashMessage({ message: "Saved Successfully" })
+            swal("Item updated success", "Item has been updated successfully", "success")
             return res?.status === 200
         } catch (error) {
             console.log(error)
-            FlashMessage({ message: "Failed to Save" })
+            swal("Update failed", "Please try again later", "error")
             setSavingMenu(false)
             return false
         }
@@ -166,10 +163,10 @@ export default function useMenuApi() {
             })
             setSavingMenu(false)
             setMenuUpdated(false)
-            FlashMessage({ message: "Saved Successfully" })
+            swal("Item add success", "Item has been added successfully", "success")
             return res?.status === 200
         } catch (error) {
-            FlashMessage({ message: "Failed to Save" })
+            swal("Add item failed", "Please try again later", "error")
             console.log(error)
             setSavingMenu(false)
             return false
@@ -209,14 +206,13 @@ export default function useMenuApi() {
             let storedData = ''
             if(!storedData?.length){
                 console.log('api call')
-                const data = await ApiClient.get(MENU_URL)
+                const data = {data:require("../../dummyData/fakeMenu.json")}
+                // const data = await ApiClient.get(MENU_URL)
                 storedData = data?.data?.menu
-                let imagesData = await ApiClient.get(IMAGES_URL)
-                // let imagesData = require('../../../utilities/fakeImages.json')
+                // let imagesData = await ApiClient.get(IMAGES_URL)
+                let imagesData = {data:require("../../dummyData/fakeImages.json")}
                 imagesData = imagesData?.data
-                // console.log(Object.keys(imagesData))
                 storedData = menuToImageMapper(storedData, imagesData)
-                // console.log('stored', storedData[0]['items'][0])
                 await secureLocalStorage.setItem('menu',JSON.stringify(storedData))
             }else{
                 console.log('local call')

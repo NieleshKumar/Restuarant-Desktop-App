@@ -302,3 +302,62 @@ export const orderTabs = [
     "Processing",
     "Completed"
 ]
+
+export const BASE_ITEM  = {
+    'id' : "", 
+    'itemData': {
+        "name": "",
+        "itemId": "",
+        "price": 0,
+        "desc": "",
+        "vegNonVeg": "",
+        "tags": [],
+        "rating": null,
+        "item_image_url": "",
+        "image": "",
+        "Category": 0,
+        "foodType": 0,
+        "Serving Info": "",
+        "Preparation time": 0,
+        "availabeAllDay": "",
+        "description": "",
+        "imageAsset": ""
+    }
+    
+}
+
+export const baseItemData = {
+    "Category": 0,
+    "Preparation time": 2,
+    "Serving Info": 2,
+    "availabeAllDay": false,
+    "foodType": 0,
+    "ingredient": {
+      "ingredients" :[
+        {
+            "name": "",
+            "price": ""
+        }
+    ],
+    "min": null,
+    "max": null
+  },
+    "ingredientsMandatory" : false,
+    "name": "",
+    "price": "",
+    "timeSlot": [
+        {
+            "from": null,
+            "to": null
+        }
+    ],
+    "variant": [
+        {
+            "name": "",
+            "price": ""
+        }
+    ],
+    "variantMandatory" : false,
+    "image": "",
+    "imageAsset": null
+  }

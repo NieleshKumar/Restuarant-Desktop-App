@@ -29,7 +29,9 @@ const useApiClient = () => {
             baseURL: url,
             timeout: 15 * 1000, // Adjust timeout as needed
             headers: {
-              Authorization: userData?.authToken
+              Authorization: userData?.authToken,
+              'Content-Type': 'application/x-www-form-urlencoded',
+              "Access-Control-Allow-Origin": "*"
           }
           });
         instance.interceptors.request.use(function (config) {

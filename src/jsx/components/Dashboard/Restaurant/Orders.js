@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigation } from "react-router-dom";
-import { Tab, Nav, ListGroup } from 'react-bootstrap';
+import { Tab, Nav, ListGroup, Spinner } from 'react-bootstrap';
 import { Row, Card, Col, Button, Modal, Container, Badge } from "react-bootstrap";
 
 import pic1 from './../../../../images/chat-img/orders-img/pic-1.jpg';
@@ -10,12 +10,15 @@ import pop1 from './../../../../images/popular-img/pic-1.jpg';
 import useOrders from '../../../../api/useOrders';
 import { useRestaurantContext } from '../../../../context/restaurant';
 import { useAuthContext } from '../../../../context/auth';
-import { orderTabs, refundOptions, rejectReasons, rupeeSymbol } from '../../../../utilities/constants';
+import { fuseOrderOptions, orderTabs, refundOptions, rejectReasons, rupeeSymbol } from '../../../../utilities/constants';
 import useAcceptOrder from '../../../../api/useAcceptOrder';
 import useCancelOrder from '../../../../api/useCancelOrder';
 import useOrderPrepared from '../../../../api/useOrderPrepared';
 import useRefundOrder from '../../../../api/useRefundOrder';
 import swal from 'sweetalert';
+import Fuse from 'fuse.js';
+import { intialiseOrderSearchData } from '../../../../utilities/commonUtilities';
+
 
 const orderTab = [
     { order: '1', title: 'Prepared', title2: 'Delivered' },
@@ -69,13 +72,17 @@ const Orders = () => {
     } = useCancelOrder()
 
     const { orderPrepared, loading: loadingPrepared } = useOrderPrepared()
-    const { refundOrder } = useRefundOrder()
+    const { refundOrder, loading: refundLoading } = useRefundOrder()
 
-    const { logout, userData, setUserData } = useAuthContext
+    const { logout, userData, setUserData } = useAuthContext()
+    const [orders, setOrders] = useState([])
+    const [searchText, setSearchText] = useState('')
+
     const [activeTab, setActiveTab] = useState(1)
     const [overlayVisible, setOverlayVisible] = useState(false)
     const [showRejectModal, setShowRejectModal] = useState(false)
     const [showRefundModal, setShowRefundModal] = useState(false)
+    const [cookingIndex, setCookingIndex] = useState(null)
     const [rejectIndex, setRejectIndex] = useState(null)
     const [refundIndex, setRefundIndex] = useState(null)
     const [refundAmount, setRefundAmount] = useState(null)
@@ -97,8 +104,27 @@ const Orders = () => {
         { "SGST": selectedOrder?.billBreakDown?.gst?.SGST ?? 0 }
     ]
 
+    const fuse =  new Fuse(
+        intialiseOrderSearchData(data?.restaurantOrders ?? []),
+        fuseOrderOptions) 
+
+    
+
+    const updateSearch = (e) => {
+        const text = e?.target?.value ?? ""
+        setSearchText(text)
+        let fuseResults = fuse.search(text)
+        if(text?.length){
+            setOrders(fuseResults?.map(order => data?.restaurantOrders?.[order?.item?.index]))
+        }
+        else{
+            setOrders(data?.restaurantOrders)
+        }
+    }
+
     const handleAcceptCallback = (res) => {
         setOverlayVisible(false)
+        setCookingIndex(null)
         if (res) {
         }
     }
@@ -113,9 +139,9 @@ const Orders = () => {
         return true
     }
 
-    const handleAccept = (time) => {
-        console.log({ time })
-        acceptOrder(selectedOrder, time, handleAcceptCallback)
+    const handleAccept = async (time) => {
+        await acceptOrder(selectedOrder, time, handleAcceptCallback)
+        
     }
 
     const handleReject = () => {
@@ -156,7 +182,21 @@ const Orders = () => {
         <>
             <div className="row">
                 <div className="col-xl-4">
-                    <div className="card">
+                    <div className="card" >
+                    <div className="col-xl-10 align-self-center mt-4">
+                    <div className="d-flex align-items-center justify-content-between flex-wrap">
+                        <div className="input-group search-area2">
+                            <span className="input-group-text p-0">
+                                <Link to={"#"}><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M27.414 24.586L22.337 19.509C23.386 17.928 24 16.035 24 14C24 8.486 19.514 4 14 4C8.486 4 4 8.486 4 14C4 19.514 8.486 24 14 24C16.035 24 17.928 23.386 19.509 22.337L24.586 27.414C25.366 28.195 26.634 28.195 27.414 27.414C28.195 26.633 28.195 25.367 27.414 24.586ZM7 14C7 10.14 10.14 7 14 7C17.86 7 21 10.14 21 14C21 17.86 17.86 21 14 21C10.14 21 7 17.86 7 14Z" fill="#FC8019" />
+                                </svg>
+                                </Link>
+                            </span>
+                            <input type="text" className="form-control p-0" value={searchText} onChange={updateSearch} placeholder="Search order" />
+                        </div>
+                            {/* <span>Search with orderID, customer (name, phone) ,rider(name, phone)</span> */}
+                    </div>
+                </div>
                         <Tab.Container defaultActiveKey={orderTabs[activeTab]}>
                             <div className="card-body">
                                 <nav className="order-tab">
@@ -172,7 +212,7 @@ const Orders = () => {
                                                         <Badge
                                                             style={{
                                                                 position: 'absolute',
-                                                                top: '1rem',
+                                                                top: '5.5rem',
                                                                 marginLeft: '4.5rem',
                                                                 // right: '1rem',
                                                                 fontSize: '0.8rem',
@@ -190,7 +230,7 @@ const Orders = () => {
                                     </Nav>
                                 </nav>
                                 {data ?
-                                    <Tab.Content>
+                                    <Tab.Content style={{maxHeight: '120vh', overflow: 'scroll'}}>
                                         {
                                             orderTabs?.map((tab, tabIndex) => {
                                                 return (
@@ -401,13 +441,15 @@ const Orders = () => {
                                 }
 
 
-                                {activeTab === 0 ? <Link to={"#"} onClick={() => setOverlayVisible(true)} className="btn btn-primary">Accept Order</Link> : null}
-                                {activeTab === 1 ? <Link to={"#"} onClick={() => orderPrepared(selectedOrder)} className="btn btn-primary">Order Prepared</Link> : null}
+                                {selectedOrder?.orderStatus === "PENDING"? <Link to={"#"} onClick={() => setOverlayVisible(true)} className="btn btn-primary">Accept Order</Link> : null}
+                                {selectedOrder?.orderStatus === "ACCEPTED"  ? <Link to={"#"} onClick={() => orderPrepared(selectedOrder)} className="btn btn-primary">
+                                { loadingPrepared ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> : "Order Prepared" }
+                                    </Link> : null}
                             </div>
                         </div>
                     </div> :
                     null}
-                <Modal className="fade" show={overlayVisible}>
+                <Modal className="fade" show={overlayVisible} centered>
                     <Modal.Header>
                         <Modal.Title>Select cooking time</Modal.Title>
                         <Button
@@ -428,8 +470,12 @@ const Orders = () => {
                                                 <Button
                                                     variant="primary"
                                                     className="mb-2 me-2"
-                                                    onClick={() => handleAccept(idx * 5 + 5)}
+                                                    onClick={() => {
+                                                        setCookingIndex(idx)
+                                                        handleAccept(idx * 5 + 5)
+                                                    }}
                                                 >
+                                                    {cookingIndex === idx ? <Spinner style={{position : 'absolute'}} /> : null} 
                                                     {idx * 5 + 5} min.
                                                 </Button>
                                             </Col>
@@ -452,7 +498,7 @@ const Orders = () => {
                     <Button variant="primary" onClick={}>Save changes</Button>
                   </Modal.Footer> */}
                 </Modal>
-                <Modal className="fade" show={showRejectModal}>
+                <Modal className="fade" show={showRejectModal} centered>
                     <Modal.Header>
                         <Modal.Title>Select Reject reason</Modal.Title>
                         <Button
@@ -495,10 +541,13 @@ const Orders = () => {
                         >
                             Close
                         </Button>
-                        <Button variant="primary" disabled={rejectIndex === null} onClick={handleReject} >Reject Order</Button>
+                        <Button variant="primary" disabled={rejectIndex === null} onClick={handleReject} >{
+                            cancelLoading ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> : "Reject Order" }
+                        
+                        </Button>
                     </Modal.Footer>
                 </Modal>
-                <Modal className="fade" show={showRefundModal}>
+                <Modal className="fade" show={showRefundModal} centered>
                     <Modal.Header>
                         <Modal.Title>Select Refund amount</Modal.Title>
                         <Button
@@ -524,7 +573,7 @@ const Orders = () => {
                                                             "order-options-selected" :
                                                             "order-options"
                                                     }
-                                                    key={`${rIdx}reject`} >
+                                                    key={`${rIdx}refund`} >
                                                     {reason}
                                                 </ListGroup.Item>
                                             )
@@ -560,7 +609,9 @@ const Orders = () => {
                         >
                             Close
                         </Button>
-                        <Button variant= "primary" disabled={disableRefund()} onClick={handleRefund}>Refund</Button>
+                        <Button variant= "primary" disabled={()  => disableRefund()} onClick={handleRefund}>
+                        { refundLoading ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> : "Refund" }
+                        </Button>
                     </Modal.Footer>
                 </Modal>
             </div>

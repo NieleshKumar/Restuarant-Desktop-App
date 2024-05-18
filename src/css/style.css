@@ -30159,6 +30159,23 @@ table.dataTable.display tbody td {
       position: absolute;
       content: '';
       background-color: #1FBF75; }
+  .veg .form-check.style-2 .form-check-input {
+    border-color: #eee; }
+    .veg .form-check.style-2 .form-check-input:focus {
+      border-color: #7c3f00; }
+  .veg .form-check.style-2 .form-check-input:checked {
+    position: relative;
+    background-color: transparent;
+    border-color: #7c3f00; }
+    .veg .form-check.style-2 .form-check-input:checked:after {
+      top: 0.188rem;
+      left: 0.188rem;
+      width: 0.625rem;
+      height: 0.625rem;
+      border-radius: 100%;
+      position: absolute;
+      content: '';
+      background-color: #7c3f00; }
 
 .orderin-bx {
   border: 1px solid #DBDBDB;
@@ -30219,7 +30236,11 @@ table.dataTable.display tbody td {
 .order-options:hover {
   background-color: #F8B6021A;
 }
-        
+.transparent-backdrop {
+  /* background-color: transparent !important; */
+  opacity: 0.1;
+}
+  
 .order-tab {
   margin-bottom: 1.063rem; }
   .order-tab .nav-tabs {

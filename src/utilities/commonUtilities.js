@@ -66,11 +66,7 @@ export const getToken = async (oldData,callback) => {
       res => {
         let authToken = res?.data?.authToken
         oldData['authToken'] = authToken
-        // console.log('authtoke',authToken)
         callback(oldData)
-        // setUserData(res?.data)
-        // console.log('res',res?.data)
-        // onCompleted(res?.data)
       }
     ).catch(err => {})
     .finally(() => {
@@ -211,4 +207,31 @@ export const isOfferDataInvalid = (offerData, promoIndex) => {
     return offerError.duration
   }
   return false
+}
+
+export const hasValue = (value) => {
+  return value !== null && value !==  undefined
+}
+
+export function formatTimeString(timeStr) {
+  // Split the input string into hours and minutes
+  const [hours, minutes] = timeStr.split(':').map(Number);
+
+  // Create a new Date object
+  const date = new Date();
+
+  // Set the hours and minutes on the date object
+  date.setHours(hours);
+  date.setMinutes(minutes);
+  date.setSeconds(0);
+  date.setMilliseconds(0);
+
+  // Format hours and minutes into a string
+  const formattedHours = String(date.getHours()).padStart(2, '0');
+  const formattedMinutes = String(date.getMinutes()).padStart(2, '0');
+
+  // Combine the formatted hours and minutes
+  const formattedTimeString = `${formattedHours}:${formattedMinutes}`;
+
+  return formattedTimeString;
 }

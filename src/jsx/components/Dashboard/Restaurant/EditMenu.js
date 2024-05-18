@@ -1,6 +1,11 @@
-import React, { useReducer, useState } from 'react'
-import { Button, Col, Dropdown, Form, Modal, Nav, Tab } from 'react-bootstrap';
+import React, { useEffect, useReducer, useState } from 'react'
+import { Accordion, Button, Col, Dropdown, Form, Modal, Nav, Tab } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
+import useMenuApi from '../../../../api/MenuApi/useMenuApi';
+import { useMenuContext } from '../../../../context/menu';
+import { BASE_ITEM } from '../../../../utilities/constants';
+import AddItem from './AddItem';
+import EditItem from './EditItem';
 
 function reducer(state, action) {
     if (action.type === "addMenu") {
@@ -10,14 +15,6 @@ function reducer(state, action) {
         return { ...state, addCategory: !state.addCategory };
     }
 }
-const orderTab = [
-    { order: '1', title: 'Prepared', title2: 'Delivered' },
-    { order: '2', title: 'Prepared', title2: 'Delivered' },
-    { order: '3', title: 'Prepared', title2: 'Delivered' },
-    { order: '4', title: 'Prepared', title2: 'Delivered' },
-    { order: '5', title: 'Prepared', title2: 'Delivered' },
-    { order: '6', title: 'Prepared', title2: 'Delivered' },
-];
 
 const gstSlabs = [0, 5, 12, 18, 28]
 
@@ -25,164 +22,61 @@ function EditMenu() {
     const [state, dispatch] = useReducer(reducer, false);
     const [selectedItem, setSelectedItem] = useState(null);
     const [itemInfo, setItemInfo] = useState(null)
+    const [addItem, setAddItem] = useState(false)
     const cookingTimes = Array(6).fill(0).map((_, i) => (i + 1) * 5);
+    const {
+        menu,
+        setMenu,
+        setMenuUpdated,
+        menuUpdated,
+        savingMenu,
+        setSavingMenu,
+        needToUpdateMenu,
+        setNeedToUpdateMenu,
+        itemUpdated,
+        setItemUpdated
+    } = useMenuContext()
+    const { getMenu } = useMenuApi()
+    const [currentItem, setCurrentitem] = useState(null)
 
 
-    function AddItemComponent(params) {
-        return (
-            <>
-                <div className="card">
-                    <div className='justify-content-between d-flex m-2'>
-                        <h4 className="cate-title m-3">Category Items Details</h4>
-                        <Button className="me-2 mb-2 align-self-end" variant="danger" onClick={() => dispatch({ type: 'addMenu' })}>
-                            <span className="btn-icon-start text-danger">
-                                <i className="fa fa-window-close color-danger" />
-                            </span>
-                            Close
-                        </Button>
-                    </div>
-                    <div className='card-body'>
-                        <h5 className="modal-title mb-2" id="exampleModalLabel" >Category</h5>
-                        <Dropdown className='mb-2'>
-                            <Dropdown.Toggle variant="primary">
-                                {itemInfo?.category ?? "Category"}
-                            </Dropdown.Toggle>
-                            <Dropdown.Menu>
-                                <Dropdown.Item href="#">Link 1</Dropdown.Item>
-                                <Dropdown.Item href="#">Link 2</Dropdown.Item>
-                                <Dropdown.Item href="#">Link 3</Dropdown.Item>
-                            </Dropdown.Menu>
-                        </Dropdown>
-
-                        <div className="modal-inside">
-                            <label for="exampleInputText" className="form-label">Item Title</label>
-                            <input type="text" className="form-control" id="exampleInputText" placeholder="" />
-                        </div>
-                        <div className="d-flex align-items-center veg justify-content-center" style={{cursor: 'pointer'}}>
-                            <div className="form-check me-3 ">
-                                <input className="form-check-input" style={{cursor: 'pointer'}} type="radio" name="flexRadioDefault" id="flexRadioDefault1" />
-                                <label className="form-check-label" style={{cursor: 'pointer'}} for="flexRadioDefault1">Non veg</label>
-                            </div>
-                            <div className="form-check style-1">
-                                <input className="form-check-input" style={{cursor: 'pointer'}} type="radio" name="flexRadioDefault" id="flexRadioDefault2" />
-                                <label className="form-check-label" style={{cursor: 'pointer'}} for="flexRadioDefault2">Veg</label>
-                            </div>
-                        </div>
-                        <div className="row">
-                            <div className="col-xl-4">
-                                <div className="modal-inside">
-                                    <label for="exampleInputnumber" className="form-label mb-2">Item Pricing</label>
-                                    <input type="number" className="form-control" id="exampleInputnumber" />
-                                </div>
-                            </div>
-                            <div className="col-xl-4">
-                                <div className="modal-inside">
-                                    <label for="exampleInputnumber-1" className="form-label mb-2">Delivery Charge</label>
-                                    <input type="number" className="form-control" id="exampleInputnumber-1" />
-                                </div>
-                            </div>
-                            <div className="col-xl-4">
-                                <div className="modal-inside">
-                                    <label for="exampleInputnumber-2" className="form-label mb-2">GST</label>
-                                    <Col xl={3}>
-                                        <Dropdown>
-                                            <Dropdown.Toggle
-                                                variant="outline-primary"
-                                                size="sm"
-                                                className="mt-1 mb-2"
-                                                value={0}
-                                            >
-                                                GST %
-                                            </Dropdown.Toggle>
-                                            <Dropdown.Menu>
-                                                {
-                                                    gstSlabs?.map((gst, ind) => <Dropdown.Item href="#">{gst}%</Dropdown.Item>)
-                                                }
-                                            </Dropdown.Menu>
-                                        </Dropdown>
-                                    </Col>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="modal-inside">
-                            <label for="exampleInputnumber-3" className="form-label mb-2">Item description</label>
-                            <textarea
-                                className="form-control heigh"
-                                // rows="4"
-                                style={{ height: '100px' }}
-
-                                id="comment"
-                            ></textarea>
-                        </div>
-
-                        <div className='d-flex justify-content-evenly'>
-                            <div className="basic-dropdown">
-                                <label for="exampleInputEmail1" className="form-label mb-2">Serving Info</label>
-                                <Dropdown>
-                                    <Dropdown.Toggle
-                                        variant="outline-primary"
-                                        size="xl"
-                                        className="mt-1 mb-2"
-                                        value={0}
-
-                                    >
-                                        Serves
-                                    </Dropdown.Toggle>
-                                    <Dropdown.Menu>
-                                        {
-                                            [1, 2, 3, 4]?.map((value, ind) => <Dropdown.Item href="#">{value}</Dropdown.Item>)
-                                        }
-                                    </Dropdown.Menu>
-                                </Dropdown>
-                            </div>
-                            <div className="basic-dropdown">
-                                <label for="exampleInputEmail1" className="form-label mb-2">Cooking time</label>
-                                <Dropdown>
-                                    <Dropdown.Toggle
-                                        variant="outline-primary"
-                                        size="xl"
-                                        className="mt-1 mb-2"
-                                        value={0}
-
-                                    >
-                                        Add time
-                                    </Dropdown.Toggle>
-                                    <Dropdown.Menu>
-                                        {
-                                            cookingTimes?.map((value, ind) => <Dropdown.Item href="#">{value} min.</Dropdown.Item>)
-                                        }
-                                    </Dropdown.Menu>
-                                </Dropdown>
-                            </div>
-                        </div>
-                        <hr />
-                        <h5 className="modal-title mb-2" id="exampleModalLabel" >Variations</h5>
-                        <div className='d-flex justify-content-between'>
-                            <div className="col-xl-8">
-                                <label for="exampleInputText" className="form-label">variation Title</label>
-                                <input type="text" className="form-control" id="exampleInputText" placeholder="" />
-                            </div>
-                            <div className="col-xl-3">
-                                <label for="exampleInputnumber" className="form-label mb-2">Item Pricing</label>
-                                <input type="number" className="form-control" id="exampleInputnumber" />
-                            </div>
-                        </div>
-                        <Button className=" mt-4 me-2 mb-2 align-self-end" variant="info" >
-                            <span className="btn-icon-start text-info">
-                                <i className="fa fa-plus color-info" />
-                            </span>
-                            Add Variations
-                        </Button>
-                    </div>
-                    <div className="modal-footer">
-                        <button type="button" className="btn btn-secondary" onClick={() => dispatch({ type: 'addMenu' })}>Close</button>
-                        <button type="button" className="btn btn-primary">Save changes</button>
-                    </div>
-                </div>
-            </>
-        )
+    const updateCategoryAvailability = (i) => {
+        let tempMenu = [...menu]
+        tempMenu[i]['available'] = !tempMenu?.[i]?.['available']
+        setMenu(tempMenu)
 
     }
+
+
+    const handleOpenAddItem = () => {
+        if(selectedItem === null || !itemUpdated){
+            setSelectedItem(null)
+            setAddItem(true)
+        }else{
+
+            swal({
+                title: "Changes not Saved!",
+                text:
+                    "You have unsaved changes. Do you want to proceed?",
+                icon: "warning",
+                buttons: true,
+                dangerMode: true,
+            }).then((willDelete) => {
+                if (willDelete) {
+                    setSelectedItem(null)
+                    setItemUpdated(false)
+                    setAddItem(true)
+                }
+            })
+
+        }
+    }
+
+    useEffect(() => {
+        if (!menu) {
+            getMenu()
+        } 
+    }, [])
 
     return (
         <>
@@ -199,10 +93,19 @@ function EditMenu() {
                             <input type="text" className="form-control p-0" placeholder="Search here" />
                         </div>
                     </div>
+                   {!addItem ?  <div className='justify-content-between d-flex m-2'>
+                        <h4 className="cate-title m-3">Category Items Details</h4>
+                        <Button className="me-2 mb-2 align-self-end" variant="info" onClick={handleOpenAddItem}>
+                            <span className="btn-icon-start text-info">
+                                <i className="fa fa-plus color-info" />
+                            </span>
+                            Add new Item
+                        </Button>
+                    </div> : null}
                 </div>
-                <div className="row">
-                    <div className="col-xl-4">
-                        <div className="card">
+                <div className="row" >
+                    <div className="col-xl-4" >
+                        <div className="card" style={{maxHeight: '108vh', overflow: 'scroll'}}>
                             <div className='d-flex justify-content-between'>
                                 <h4 className='mt-3 ms-5'>Menu Listing</h4>
                                 <Button className="mt-3 me-2 mb-2 align-self-end " variant="secondary" onClick={() => dispatch({ type: 'addCategory' })}>
@@ -212,92 +115,107 @@ function EditMenu() {
                                     Add new category
                                 </Button>
                             </div>
-                            <div className="card-body">
+                            <div className="card-body" style={{maxHeight: '100vh', overflow: 'scroll'}}>
+                                <Accordion className={"accordion accordion-primary-solid"} defaultActiveKey="0">
+                                    {menu?.map((data, i) => (
+                                        <Accordion.Item key={`category-${i}`} eventKey={`${i}`} b>
+                                            <Accordion.Header className={`accordion-header-primary`}
+                                                style={{
+                                                    zIndex: 0
+                                                }}
+                                            >
+                                                {" "}
+                                                {data?.name}
+                                            </Accordion.Header>
+                                            <Accordion.Collapse eventKey={`${i}`} className="accordion__body">
+                                                <div className="accordion-body">
+                                                    
+                                                    <div className="d-flex align-items-center">
+                                                    <div>
+                                                        <h6>Category available</h6>
 
-                                {orderTab.map((item, ind) => (
-                                    <div
-                                        className={`${ind === selectedItem ? 'orderin-selected' : 'orderin-bx'} d-flex align-items-center justify-content-between`}
-                                        key={ind}
-                                        style={{ cursor: 'pointer' }}
-                                        onClick={() => setSelectedItem(ind)}
-                                    >
-                                        <div>
-                                            <h4>Order #{item.order}</h4>
+                                                    </div>
+                                                        <h4 className="text-primary mb-2 ms-3">
+                                                            <Form.Check // prettier-ignore
+                                                                type="switch"
+                                                                id="custom-switch"
+                                                                label=""
+                                                                value={data?.avaiable}
+                                                                onChange={() => updateCategoryAvailability(i)}
+                                                                style={{ cursor: 'pointer' }}
+                                                            />
+                                                        </h4>
+                                                    </div>
+                                                    {data?.items?.map((item, ind) => (
+                                                        <div
+                                                            className={`${ind === selectedItem?.iIdx && i === selectedItem?.cIdx ? 'orderin-selected' : 'orderin-bx'} d-flex align-items-center justify-content-between`}
+                                                            key={`dataItem-${ind}-${i}`}
+                                                            style={{ cursor: 'pointer' }}
+                                                            onClick={() => {
+                                                                if((selectedItem === null || !itemUpdated) && !addItem ){
+                                                                    setSelectedItem({ cIdx: i, iIdx: ind, itemId: item?.id })
+                                                                    setAddItem(false)
+                                                                }else if (selectedItem?.cIdx !== i || selectedItem?.iIdx !== ind || selectedItem?.itemId !== item?.id || addItem) {
 
-                                        </div>
-                                        <div className="d-flex align-items-center">
-                                            <h4 className="text-primary mb-0">
-                                                <Form.Check // prettier-ignore
-                                                    type="switch"
-                                                    id="custom-switch"
-                                                    label=""
-                                                    style={{ cursor: 'pointer' }}
-                                                />
-                                            </h4>
-                                            <Link to={"#"} className="icon-bx"><i className="fa-solid fa-angle-right"></i></Link>
-                                        </div>
-                                    </div>
-                                ))}
+                                                                    swal({
+                                                                        title: "Changes not Saved!",
+                                                                        text:
+                                                                            "You have unsaved changes. Do you want to proceed?",
+                                                                        icon: "warning",
+                                                                        buttons: true,
+                                                                        dangerMode: true,
+                                                                    }).then((willDelete) => {
+                                                                        if (willDelete) {
+                                                                            setSelectedItem({ cIdx: i, iIdx: ind, itemId: item?.id })
+                                                                            setItemUpdated(false)
+                                                                            setAddItem(false)
+                                                                        }
+                                                                    })
+
+                                                                }
+                                                            }}
+                                                        >
+                                                            <div>
+                                                                <h6>{item?.itemData?.name}</h6>
+
+                                                            </div>
+                                                            <div className="d-flex align-items-center">
+                                                                <h4 className="text-primary mb-0">
+                                                                    <Form.Check // prettier-ignore
+                                                                        type="switch"
+                                                                        id="custom-switch"
+                                                                        label=""
+                                                                        style={{ cursor: 'pointer' }}
+                                                                    />
+                                                                </h4>
+                                                                <Link to={"#"} className="icon-bx"><i className="fa-solid fa-angle-right"></i></Link>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </Accordion.Collapse>
+                                        </Accordion.Item >
+                                    ))}
+                                </Accordion>
+
+
 
                             </div>
                         </div>
                     </div>
-                    {selectedItem !== null && !state?.addMenu ? <div className="col-xl-8">
+                    {selectedItem !== null || addItem ? <div className="col-xl-8">
                         <div className="card">
-                            <div className='justify-content-between d-flex m-2'>
-                                <h4 className="cate-title m-3">Category Items Details</h4>
-                                <Button className="me-2 mb-2 align-self-end" variant="info" onClick={() => dispatch({ type: 'addMenu' })}>
-                                    <span className="btn-icon-start text-info">
-                                        <i className="fa fa-plus color-info" />
-                                    </span>
-                                    Add new Item
-                                </Button>
-                            </div>
-                            <div className="card-body align-items-end w-100">
-
-                                {orderTab.map((item, ind) => (
-                                    <div className="orderin-bx d-flex align-items-center justify-content-between" key={ind}>
-                                        <div>
-                                            <div className='d-flex'>
-                                                <div className="d-flex align-items-center veg ">
-                                                    <div className={["form-check me-3", `${Math.random() > 0.5 ? "style-1" : ''}`]}>
-                                                        <input className="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault"
-                                                            defaultChecked={true}
-                                                        />
-                                                    </div>
-
-                                                </div>
-                                                <h4 className='mt-2'>{item.title}-{ind + 1}</h4>
-                                            </div>
-                                            <span>June 1, 2020, 08:22 AM</span>
-                                        </div>
-                                        {/* <div className='d-flex'> */}
-                                            <div className="d-flex align-items-center">
-                                                <h4 className="text-primary mb-0 me-2">$202.00</h4>
-                                            </div>
-                                            <div className="d-flex align-items-center">
-                                                <h4 className="text-primary mb-0">
-                                                    <Form.Check // prettier-ignore
-                                                        type="switch"
-                                                        id="custom-switch"
-                                                        label=""
-                                                    />
-                                                </h4>
-                                            {/* </div> */}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
+                            
+                            <EditItem 
+                                cIndex={selectedItem?.cIdx}
+                                iIndex={selectedItem?.iIdx}
+                                itemId={selectedItem?.itemId}
+                            />
                         </div>
                     </div> : null}
-                    {
-                        selectedItem !== null && state?.addMenu ? (
-                            <div className="col-xl-8">
-                                <AddItemComponent />
-                            </div>
 
-                        ) : null
-                    }
+                   
+                    
                 </div>
 
             </div>
@@ -307,6 +225,7 @@ function EditMenu() {
                 onHide={() => dispatch({ type: 'addCategory' })}
                 fullscreen={"xl-down"}
                 backdrop={'static'}
+                centered
                 onEscapeKeyDown={(e) => e.preventDefault()}
             >
                 <div className="modal-header">
@@ -328,7 +247,7 @@ function EditMenu() {
                 </div>
                 <div className="modal-footer">
                     <button type="button" className="btn btn-secondary" onClick={() => dispatch({ type: 'addCategory' })}>Close</button>
-                    <button type="button" className="btn btn-primary"  onClick={() => dispatch({ type: 'addCategory' })}>Add</button>
+                    <button type="button" className="btn btn-primary" onClick={() => dispatch({ type: 'addCategory' })}>Add</button>
                 </div>
 
             </Modal>
