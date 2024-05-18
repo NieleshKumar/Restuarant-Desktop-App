@@ -18,18 +18,20 @@ export default function useAcceptOrder() {
   const { ApiClient } = useApiClient()
 
 
-  const acceptOrderFunc = async (order, preparationTime) => {
+  const acceptOrderFunc = async (order, preparationTime, callback = () => {}) => {
     setLoading(true)
     let acceptedAt= new Date()
 
-    ApiClient.put('orders/refundOrder',{
+    ApiClient.put('orders/acceptOrder',{
       orderId: order?._id,
       acceptedAt,
       preparationTime,
-      restFcm: await messaging().getToken()
+      // restFcm: await messaging().getToken()
+      restFcm: null
     }).then(res => {
       if(res.status !== 200){
         setError(res?.data?.error)
+        callback(false)
       }else{
         let tempData = {...data}
         let orderIndex = -1
@@ -48,10 +50,12 @@ export default function useAcceptOrder() {
           })
         }
         setData(tempData)
+        callback(true)
       }
     } ).catch(err => {
       console.log('err',err)
       setError(err?.error)
+      callback(false)
     }).finally(() => setLoading(false))
   }
 

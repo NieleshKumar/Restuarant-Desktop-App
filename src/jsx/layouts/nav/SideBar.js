@@ -20,8 +20,8 @@ const reducer = (previousState, updatedState) => ({
 });
 
 const initialState = {
-  active : "",
-  activeSubmenu : "",
+  active : "Restaurant",
+  activeSubmenu : "orders",
 }
 
 const SideBar = () => {

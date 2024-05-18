@@ -1,6 +1,7 @@
 import useApiClient from '../utilities/ApiConstants'
 import { useContext, useState } from 'react'
 import { Restaurant } from '../context'
+import swal from 'sweetalert'
 
 export default function useCancelOrder() {
 
@@ -27,6 +28,7 @@ export default function useCancelOrder() {
     }).then(res => {
       if(res.status !== 200){
         setError(res?.data?.error)
+        swal("Cancellation failed", "Please try again later", "error")
       }else{
         let tempData = {...data}
         let orderIndex = -1
@@ -45,9 +47,11 @@ export default function useCancelOrder() {
           })
         }
         setData(tempData)
+        swal("Order cancelled", "Order has been successfully cancelled", "success")
       }
     } ).catch(err => {
       console.log({err})
+      swal("Cancellation failed", "Please try again later", "error")
       setError(err?.error)
     }).finally(() => setLoading(false))
   }

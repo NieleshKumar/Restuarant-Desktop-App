@@ -28,7 +28,8 @@ export default function useRefundOrder() {
           refundedAt,
           type,
           value,
-          restFcm: await messaging().getToken()
+          // restFcm: await messaging().getToken()
+          restFcm: null
         }).then(res => {
           if(res.status !== 200){
             setError(res?.data?.error)

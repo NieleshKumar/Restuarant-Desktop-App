@@ -13,8 +13,9 @@ export default function useOrderPrepared() {
     Restaurant.Context
   )
 
-  const mutatePrepared = ({ variables: { _id } }) => {
+  const mutatePrepared = ({ variables: { _id, order } }) => {
     setLoading(true)
+    const preparedAt = new Date()
     ApiClient.put('/orders/orderPrepared',{
       orderId : _id
     }).then(res => {
@@ -32,7 +33,7 @@ export default function useOrderPrepared() {
         if(orderIndex === -1){
           tempData?.restaurantOrders?.push({
             ...order,
-            acceptedAt,
+            preparedAt,
             orderStatus : "PREPARED",
             preparationTime
           })
@@ -44,8 +45,8 @@ export default function useOrderPrepared() {
     }).finally(() => setLoading(false))
   }
 
-  const preparedOrderFunc = _id => {
-    mutatePrepared({ variables: { _id } })
+  const preparedOrderFunc = (order) => {
+    mutatePrepared({ variables: { _id: order?._id, order } })
   }
 
   return { loading, error, orderPrepared: preparedOrderFunc }

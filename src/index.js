@@ -7,6 +7,7 @@ import { BrowserRouter } from 'react-router-dom';
 import {Provider} from 'react-redux';
 import {store} from './store/store';
 import  ThemeContext  from "./context/ThemeContext"; 
+import Test from './Test';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
@@ -15,6 +16,7 @@ root.render(
       <BrowserRouter basename='/'>
         <ThemeContext>
           <App />
+          {/* <Test/> */}
         </ThemeContext>
       </BrowserRouter>
     </Provider>

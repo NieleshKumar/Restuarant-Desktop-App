@@ -14,22 +14,33 @@ export default function useOrders() {
 
   // const data = fakeData.data
 
+
+  const activeOrdersData =   data && data?.restaurantOrders
+    ?.filter(order => order.orderStatus === 'PENDING')
+
+  const processingOrdersData = data &&
+    data?.restaurantOrders
+      ?.filter(order =>
+        ['ACCEPTED', 'ASSIGNED'].includes(
+          order.orderStatus
+        )
+      )
+
+  const deliveredOrdersData =
+  data &&
+    data?.restaurantOrders
+      ?.filter(order => ['PICKED', 'DELIVERED', 'PREPARED', 'CANCELLED', "REFUNDED"].includes(order.orderStatus))
+
   const activeOrders =
     data &&
-    data?.restaurantOrders
-    ?.filter(order => order.orderStatus === 'PENDING').length
+    activeOrdersData?.length
   const processingOrders =
-    data &&
-    data?.restaurantOrders
-    ?.filter(order =>
-      ['ACCEPTED', 'ASSIGNED'].includes(
-        order.orderStatus
-      )
-    )?.length
+    processingOrdersData?.length
   const deliveredOrders =
-    data &&
-    data?.restaurantOrders
-    ?.filter(order => ['PICKED', 'DELIVERED', 'PREPARED'].includes(order.orderStatus)).length
+    deliveredOrdersData?.length
+
+
+
 
   return {
     loading,
@@ -41,6 +52,9 @@ export default function useOrders() {
     processingOrders,
     deliveredOrders,
     active,
-    setActive
+    setActive,
+    deliveredOrdersData,
+    processingOrdersData,
+    activeOrdersData
   }
 }

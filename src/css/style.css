@@ -30208,6 +30208,17 @@ table.dataTable.display tbody td {
       background-color: var(--primary); }
       .orderin-selected:hover .icon-bx i {
         color: #fff; }
+
+.order-options {
+  cursor: pointer;
+}
+.order-options-selected {
+  background-color: var(--primary);;
+  color: white;
+}
+.order-options:hover {
+  background-color: #F8B6021A;
+}
         
 .order-tab {
   margin-bottom: 1.063rem; }

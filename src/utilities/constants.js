@@ -296,3 +296,9 @@ export const refundOptions = [
     "Only food charges",
     "Enter manually"
 ]
+
+export const orderTabs = [
+    "New Orders",
+    "Processing",
+    "Completed"
+]

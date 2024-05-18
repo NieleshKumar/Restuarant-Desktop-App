@@ -16,6 +16,7 @@ import Business from './context/business';
 import Offer from './context/offer';
 import SimpleCont from './context/simpleCont';
 import { useAuthContext } from './context/auth';
+import { reequestToken } from './firebase';
 
 
 const SignUp = lazy(() => import('./jsx/pages/Registration'));
@@ -57,8 +58,9 @@ function App(props) {
     
   
   useEffect(() => {
+    // reequestToken()
     if(userData){
-      navigate('/dashboard');
+      navigate('/orders');
     }
   },[userData])
   
