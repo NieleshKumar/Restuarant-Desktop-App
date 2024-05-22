@@ -14,6 +14,7 @@ import useCancelOrder from '../../../../api/useCancelOrder';
 import useOrderPrepared from '../../../../api/useOrderPrepared';
 import useRefundOrder from '../../../../api/useRefundOrder';
 import { Restaurant } from '../../../../context';
+import swal from 'sweetalert';
 
 export default function OrderDetails({
     orderPrepared = () => null,
@@ -222,7 +223,7 @@ export default function OrderDetails({
 
 
                     {selectedOrder?.orderStatus === "PENDING" ? <Link to={"#"} onClick={() => setShowAcceptOrderModal(true)} className="btn btn-primary">Accept Order</Link> : null}
-                    {selectedOrder?.orderStatus === "ACCEPTED" ? <Link to={"#"} onClick={() => orderPrepared(selectedOrder, (res) => res ? setActiveTab(2) : null)} className="btn btn-primary">
+                    {selectedOrder?.orderStatus === "ACCEPTED" ? <Link to={"#"} onClick={() => orderPrepared(selectedOrder, (res) => swal( res ?"Status Updated" : "Failed Please try again!", {icon: res ? 'success' : 'failure'}))} className="btn btn-primary">
                         {loadingPrepared ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> : "Order Prepared"}
                     </Link> : null}
                 </div>

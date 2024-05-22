@@ -18,7 +18,7 @@ export default function useMenuApi() {
     const [error, setError] = useState(false)
 
 
-    const { ApiClient, WorkerClient } = useApiClient()
+    const { ApiClient, WorkerClient, postWorkerClient } = useApiClient()
     const { logout, userData, setUserData } = useAuthContext()
     const { 
         menu, 
@@ -52,36 +52,7 @@ export default function useMenuApi() {
         return data;
       };
 
-    const addMenuItem = async (itemData, itemId = null) => {
-
-        const data = createFormData(itemData?.imageAsset, itemData)
-
-        try {
-            const res = await ApiClient.post(
-                `business/addItem`,
-                data,
-                { ...multiPartHeader, data }
-            )
-            return res?.status === 200
-        } catch (error) {
-            return false
-        }
-    }
-
-    const editMenuItem = async (itemData, itemId = null) => {
-        const data = createFormData(itemData?.imageAsset, itemData, `${itemId}`)
-        try {
-            const res = await ApiClient.post(
-                `business/editItem`,
-                data,
-                { ...multiPartHeader, data }
-            )
-            return res?.status === 200
-        } catch (error) {
-            return false
-        }
-    }
-
+   
     const updateMenu = async () => {
         setSavingMenu(true)
         try {
@@ -130,9 +101,9 @@ export default function useMenuApi() {
                     "itemInfo" : itemInfo
                 }
         }
-            let res = await WorkerClient.put('/business/updateMenu', payload)
+            // let res = await WorkerClient.put('/business/updateMenu', payload)
             // let res = {status: 200}
-
+            let res2 = await postWorkerClient('business/updateMenu',payload)
             let tempMenu = [...menu]
             tempMenu[cIndex]['items'][iIndex]['itemData'] = itemInfo
             setMenu([...tempMenu])
@@ -140,7 +111,7 @@ export default function useMenuApi() {
             setSavingMenu(false)
             setMenuUpdated(false)
             swal("Item updated success", "Item has been updated successfully", "success")
-            return res?.status === 200
+            return res2?.ok
         } catch (error) {
             console.log(error)
             swal("Update failed", "Please try again later", "error")
@@ -202,16 +173,20 @@ export default function useMenuApi() {
 
     const getMenu = async () => {
         try {
-            // let storedData = await secureLocalStorage.getItem('menu')
-            let storedData = ''
+            let storedData = await secureLocalStorage.getItem('menu')
+            // let storedData = ''
             if(!storedData?.length){
                 console.log('api call')
-                const data = {data:require("../../dummyData/fakeMenu.json")}
-                // const data = await ApiClient.get(MENU_URL)
-                storedData = data?.data?.menu
+                // const data = {data:require("../../dummyData/fakeMenu.json")}
+                const response = await fetch(MENU_URL);
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                storedData = await response.json()
+                storedData = storedData?.menu
                 // let imagesData = await ApiClient.get(IMAGES_URL)
-                let imagesData = {data:require("../../dummyData/fakeImages.json")}
-                imagesData = imagesData?.data
+                let imagesData = await fetch(IMAGES_URL)
+                imagesData = await imagesData.json()
                 storedData = menuToImageMapper(storedData, imagesData)
                 await secureLocalStorage.setItem('menu',JSON.stringify(storedData))
             }else{
@@ -237,10 +212,8 @@ export default function useMenuApi() {
     
 
     return {
-        addMenuItem,
         updateItemAvailability,
         updatecategoryAvailability,
-        editMenuItem,
         loading,
         error,
         getMenu,

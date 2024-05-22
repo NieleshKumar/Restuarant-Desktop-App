@@ -6,10 +6,11 @@ import AuthContext, { useAuthContext } from './auth'
 import { isEqual } from 'lodash'
 import { BASE_USER_DATA } from '../utilities/constants'
 import useApiClient, { BAD_REQUEST } from '../api/ApiClient'
+import swal from 'sweetalert'
 
 const Context = React.createContext({})
 const Provider = props => {
-  const { logout, userData, setUserData, updateUser } = useAuthContext()
+  const { logout, userData, setUserData, updateUser, fcmToken } = useAuthContext()
   const {ApiClient}  = useApiClient()
   const intialUserData = {...BASE_USER_DATA, ...userData?.restaurantLogin}
   const [editedUserData, setEditedUserData] = useState({...BASE_USER_DATA, ...userData?.restaurantLogin})
@@ -20,7 +21,7 @@ const Provider = props => {
   const [notificationToken, setNotificationToken] = useState()
   const [selectedRestaurant, setSelectedRestaurant] = useState(0)
   
-  const [online, setOnline] = useState(userData?.restaurantLogin?.isAvailable)
+  const online = userData?.restaurantLogin?.isAvailable
   const [rushHour, setRushHour] = useState(userData?.restaurantLogin?.rushHour)
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -197,20 +198,40 @@ const Provider = props => {
       setRushHour(false)
       
     }
-    // console.log(restaurantId)
-    // console.log({
-    //   restId : restaurantId,
-    //   isAvailable: value,
-    //   rushHour: false
-    // })
     ApiClient.put(`business/availability`,{
       restId : restaurantId,
       isAvailable: value,
       rushHour: false
-    }).then(res => console.log('res',res.data))
+    }).then(res => { 
+      let tempUser = {...userData}
+      tempUser['restaurantLogin']['isAvailable'] = value
+      setUserData(tempUser)
+      secureLocalStorage.setItem('userData', JSON.stringify(tempUser))
+      swal( `You are ${value ? "ONLINE" : "OFFLINE"} now`, {
+        icon: "success",
+        });
+      // console.log('res',res.data)
+    })
     .catch(err => console.log('err1',err?.message))
 
-    setOnline(value)
+    // setOnline(value)
+  }
+
+  const changeViewOnlyMode = async (viewOnly) => {
+    ApiClient.put(`business/viewMode`,{
+      restId : restaurantId,
+      fcmToken: fcmToken,
+      viewOnly
+    }).then(res => {
+      let tempUser = {...userData}
+      tempUser['restaurantLogin']['fcmToken'] = fcmToken
+      setUserData(tempUser)
+      swal("You will receive orders on this device",{icon: 'success'})
+      return true
+    }).catch(err => {
+      console.log(err)
+      return false
+    })
   }
 
   const updateRuhsHour = async (value) => {
@@ -239,7 +260,6 @@ const Provider = props => {
       })
      })
   }
-
   return (
     <Context.Provider
       value={{
@@ -253,7 +273,7 @@ const Provider = props => {
         setPrinter,
         notificationToken,
         online,
-        setOnline,
+        // setOnline,
         rushHour,
         setRushHour,
         backgroundColor,
@@ -293,7 +313,8 @@ const Provider = props => {
         refundAmount,
         setRefundAmount,
         showAcceptOrderModal,
-        setShowAcceptOrderModal
+        setShowAcceptOrderModal,
+        changeViewOnlyMode
       }}>
       {props.children}
     </Context.Provider>

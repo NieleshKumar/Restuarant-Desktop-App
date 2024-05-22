@@ -1,6 +1,8 @@
+import { getToken } from "firebase/messaging"
 import React, { useContext, useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import secureLocalStorage from "react-secure-storage"
+import { messaging, vapidKey } from "../firebase"
 
 const Context = React.createContext({})
 const Provider = props => {
@@ -12,12 +14,14 @@ const Provider = props => {
     const [userData, setUserData] = useState(null)
     const [isConnected, setConnected] = useState(true);
     const navigate = useNavigate();
+    const [fcmToken, setFcmToken] = useState(null)
 
 
     const initialiseApp = async () => {
         const token = await secureLocalStorage.getItem('token')
         const data = await secureLocalStorage.getItem('userData')
-
+        const deviceToken = await getToken(messaging,{vapidKey: vapidKey})
+        setFcmToken(deviceToken)
         try {
             if (data) setUserData(JSON.parse(data))
             if (token) setToken(token)
@@ -70,7 +74,9 @@ const Provider = props => {
                 userData: userData,
                 isAppReady,
                 setUserData: setUserData,
-                updateUser
+                updateUser,
+                fcmToken,
+                setFcmToken
             }}>
             {props.children}
         </Context.Provider>
