@@ -93,9 +93,8 @@ export const useWithdrawRequestApi = () => {
   
     function onError(error) {
       console.log('error onError', error)
-      FlashMessage({
-        message: error.message
-      })
+     
+      swal("Failed to process", "Please try again later", "error")
     }
   
     function onSubmit() {

@@ -3,7 +3,7 @@ import { Button, Col, Container, Dropdown, ListGroup, Modal } from 'react-bootst
 import { useMenuContext } from '../../../../context/menu'
 import useMenuApi from '../../../../api/MenuApi/useMenuApi'
 import { baseItemData } from '../../../../utilities/constants'
-import { formatTimeString, hasValue } from '../../../../utilities/commonUtilities'
+import validateItemData, { formatTimeString, hasValue } from '../../../../utilities/commonUtilities'
 import TimePicker from 'react-time-picker/dist/TimePicker'
 
 export default function AddItem({ iIndex = null, cIndex = null, itemId = null }) {
@@ -12,7 +12,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
     const [data, setData] = useState(
         cIndex !== null && iIndex !== null ? menu?.[cIndex]?.['items']?.[iIndex]?.itemData : baseItemData
     )
-    const { addMenuItem, editMenuItem, addItem, updateItem } = useMenuApi()
+    const { addItem, updateItem } = useMenuApi()
     const [showTimeDialog, setShowTimeDialog] = useState(false)
     const refRBSheet = useRef();
     const [imageQuality, setImageQuality] = useState(10)
@@ -32,6 +32,27 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
         type: null,
         index: null
     })
+    const updateMenuItem = itemId ? updateItem : addItem
+
+    const handleSubmit = () => {
+        const dataValid = validateItemData(data)
+        if (dataValid?.valid) {
+            setSaving(true)
+            updateMenuItem(cIndex ?? data?.["Category"], iIndex, data)
+                .then(res => {
+                    //     console.log('res',res)
+                    // res ? alert("Menu updated Sucessfully") : alert(updateFailedMsg)
+                })
+                .catch(err => {
+                    // console.log('err',err)
+                    // alert(updateFailedMsg)
+                })
+                .finally(() => setSaving(false))
+        } else {
+            alert(`${valueToLabel[dataValid?.error]} is not valid. Please verify!`)
+        }
+
+    }
 
     useEffect(() => {
         setData(
@@ -159,11 +180,11 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
             <div className='justify-content-between d-flex m-2'>
                 <h4 className="cate-title m-3">Category Items Details</h4>
 
-                <Button className="me-2 mb-2 align-self-end" variant="info" disabled={!itemUpdated} onClick={() => dispatch({ type: 'addMenu' })}>
+                <Button className="me-2 mb-2 align-self-end" variant="info" disabled={!itemUpdated || saving} onClick={handleSubmit}>
                     <span className="btn-icon-start text-info">
                         <i className="fa fa-save color-save" />
-                    </span>
-                    Save
+                    </span> 
+                    {saving ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>  : "Save"}
                 </Button>
 
                 <Button className="me-2 mb-2 align-self-end" variant="danger" onClick={() => dispatch({ type: 'addMenu' })}>

@@ -29,7 +29,15 @@ const Provider = props => {
   const [bankInfoUpdated, setBankInfoUpdated] = useState(false)
   const [reportIssue, setReportIssue] = useState(null)
   let restaurantId = userData?.restaurantLogin?.restaurantId
-
+  const [selectedOrder, setSelectedOrder] = useState(null)
+  const [showIncomingOrderModal, setShowIncomingOrderModal] = useState(false)
+  const [showAcceptOrderModal, setShowAcceptOrderModal] = useState(false)
+    const [showRejectModal, setShowRejectModal] = useState(false)
+    const [showRefundModal, setShowRefundModal] = useState(false)
+    const [cookingIndex, setCookingIndex] = useState(null)
+    const [rejectIndex, setRejectIndex] = useState(null)
+    const [refundIndex, setRefundIndex] = useState(null)
+    const [refundAmount, setRefundAmount] = useState(null)
 
   useEffect(() => {
     setUserEdited(!isEqual(intialUserData,editedUserData))
@@ -267,7 +275,25 @@ const Provider = props => {
         verifyAccountOTP,
         reportIssue,
         setReportIssue,
-        saveReportedIssue
+        saveReportedIssue,
+        selectedOrder,
+        setSelectedOrder,
+        showIncomingOrderModal,
+        setShowIncomingOrderModal,
+        showRejectModal,
+        setShowRejectModal,
+        showRefundModal,
+        setShowRefundModal,
+        cookingIndex,
+        setCookingIndex,
+        rejectIndex,
+        setRejectIndex,
+        refundIndex,
+        setRefundIndex,
+        refundAmount,
+        setRefundAmount,
+        showAcceptOrderModal,
+        setShowAcceptOrderModal
       }}>
       {props.children}
     </Context.Provider>

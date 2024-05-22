@@ -16,11 +16,11 @@ root.render(
       <BrowserRouter basename='/'>
         <ThemeContext>
           <App />
-          {/* <Test/> */}
-        </ThemeContext>
-      </BrowserRouter>
-    </Provider>
-  </React.StrictMode>
+         </ThemeContext>
+       </BrowserRouter>
+     </Provider>
+   </React.StrictMode>
+  // <Test />
 );
 
 // If you want to start measuring performance in your app, pass a function

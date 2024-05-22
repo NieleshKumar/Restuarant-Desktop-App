@@ -3,15 +3,15 @@ import { useContext, useState } from 'react'
 import { Restaurant } from '../context'
 // import messaging from '@react-native-firebase/messaging'
 import useApiClient from './ApiClient'
+import { messaging, vapidKey } from '../firebase'
+import { getToken } from 'firebase/messaging'
 
-// to do firebase
-const messaging = null
 
 export default function useAcceptOrder() {
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
-  const { data,setData, refetch, networkStatus } = useContext(
+  const { data,setData, refetch, networkStatus,showIncomingOrderModal, setShowIncomingOrderModal } = useContext(
     Restaurant.Context
   )
 
@@ -22,13 +22,14 @@ export default function useAcceptOrder() {
     setLoading(true)
     let acceptedAt= new Date()
 
-    ApiClient.put('orders/acceptOrder',{
+    let payload = {
       orderId: order?._id,
       acceptedAt,
       preparationTime,
-      // restFcm: await messaging().getToken()
-      restFcm: null
-    }).then(res => {
+      restFcm: await getToken(messaging,{vapidKey:vapidKey})
+    }
+
+    ApiClient.post('orders/acceptOrder',payload).then(res => {
       if(res.status !== 200){
         setError(res?.data?.error)
         callback(false)
@@ -51,11 +52,13 @@ export default function useAcceptOrder() {
         }
         setData(tempData)
         callback(true)
+        setShowIncomingOrderModal(false)
       }
     } ).catch(err => {
       console.log('err',err)
       setError(err?.error)
       callback(false)
+      setShowIncomingOrderModal(false)
     }).finally(() => setLoading(false))
   }
 

@@ -44,6 +44,7 @@ function EditMenu() {
         let tempMenu = [...menu]
         tempMenu[i]['available'] = !tempMenu?.[i]?.['available']
         setMenu(tempMenu)
+        setMenuUpdated(true)
 
     }
 

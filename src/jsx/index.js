@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 
 /// React router dom
 import {  Routes, Route, Outlet  } from "react-router-dom";
@@ -122,6 +122,12 @@ import Error500 from "./pages/Error500";
 import Error503 from "./pages/Error503";
 import { ThemeContext } from "../context/ThemeContext";
 import EditMenu from "./components/Dashboard/Restaurant/EditMenu";
+import { onMessage } from "firebase/messaging";
+import { messaging } from "../firebase";
+import { useRestaurantContext } from "../context/restaurant";
+import { deleteMessage, getFirstMessage, parseFCMMessage, retrieveMessages } from "../utilities/commonUtilities";
+import { orderConstants } from "../utilities/constants";
+import secureLocalStorage from "react-secure-storage";
 
 
 
@@ -259,6 +265,72 @@ const Markup = () => {
 
 function MainLayout(){
   const { menuToggle } = useContext(ThemeContext);
+  const {
+    data,
+    setData,
+    selectedOrder,
+    setSelectedOrder,
+    showIncomingOrderModal,
+    setShowIncomingOrderModal,
+} = useRestaurantContext()
+
+
+const handleIncomingMessage = (remoteMessage) => {
+  const messageData = parseFCMMessage(remoteMessage)
+      if(messageData?.notificationType === orderConstants.INCOMINGORDER){
+        let tempData = secureLocalStorage.getItem('allOrders')
+        tempData = JSON.parse(tempData)
+        if(tempData?.restaurantOrders?.length){
+          tempData?.restaurantOrders?.push(messageData?.incomingData?.data?.data)
+        }else{
+          tempData = {...tempData, restaurantOrders: [messageData?.incomingData?.data?.data]}
+        }
+        setData(tempData)
+        setSelectedOrder(messageData?.incomingData?.data?.data)
+        setShowIncomingOrderModal(true)
+      }
+    deleteMessage(remoteMessage?.id)
+}
+
+
+  useEffect(() => {
+    const unSubscribe = onMessage(messaging, (remoteMessage) => {
+      handleIncomingMessage(remoteMessage)
+      // ...
+    });
+    return unSubscribe
+  },[])
+
+
+  useEffect(() => {
+    secureLocalStorage.setItem('allOrders',JSON.stringify(data))
+  },[data])
+  
+
+  const handleFocus =() => {
+    getFirstMessage().then(message => {
+      if(message){
+
+        handleIncomingMessage(message)
+      }
+    })
+  }
+
+  useEffect(() => {
+    if(!showIncomingOrderModal){
+      handleFocus()
+    }
+  },[showIncomingOrderModal])
+  useEffect(() => {
+    window.addEventListener('focus', handleFocus);
+    // window.addEventListener('blur', handleBlur);
+  
+    // Cleanup event listeners on component unmount
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      // window.removeEventListener('blur', handleBlur);
+    };
+  }, []);
   return (
     <div id="main-wrapper" className={`show ${ menuToggle ? "menu-toggle" : ""}`}>  
       <Nav />

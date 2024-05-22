@@ -4,6 +4,8 @@ import { useContext } from "react"
 // import { BASE_URL, ORDER_CHAT_URL, WORKER_URL } from "./constants"
 import AuthContext, { useAuthContext } from "../context/auth"
 import { BASE_URL, ORDER_CHAT_URL, WORKER_URL } from "../utilities/constants"
+import { generateToken, messaging, vapidKey } from "../firebase"
+import { getToken } from "firebase/messaging"
 
 
 
@@ -30,8 +32,8 @@ const useApiClient = () => {
             timeout: 15 * 1000, // Adjust timeout as needed
             headers: {
               Authorization: userData?.authToken,
-              'Content-Type': 'application/x-www-form-urlencoded',
-              "Access-Control-Allow-Origin": "*"
+              // 'Content-Type': 'application/x-www-form-urlencoded',
+              "Access-Control-Allow-Origin": "Origin"
           }
           });
         instance.interceptors.request.use(function (config) {
@@ -47,9 +49,8 @@ const useApiClient = () => {
           async error => {
               const { config, response } = error;
             if (response && response.status === 403 && !config.__isRetryRequest) {
-                // let fcmToken = await messaging().getToken()
-                let fcmToken = null
-                // to do implement messaging
+                let fcmToken = await getToken(messaging,{vapidKey:vapidKey})
+                
               try {
                 const tokenResponse = await instance.post('/businessAuth/business/token', {
                     refreshToken: userData?.refreshToken,
@@ -76,13 +77,30 @@ const useApiClient = () => {
         return instance;
     }
 
+
+  const postWorkerClient = async (url,data) => {
+    let response = await fetch(`${WORKER_URL}${url}`, {
+        method: 'PUT',
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          'Content-Type': 'application/json',
+          Authorization: userData?.authToken,
+        },
+        body: JSON.stringify(data),
+      });
+    response = await response.json()
+    return response
+    
+  } 
+
   const ApiClient = getInstance()
   const WorkerClient = getInstance(WORKER_URL)
   const orderClient = getInstance(ORDER_CHAT_URL)
     return{
         ApiClient,
         WorkerClient,
-        orderClient
+        orderClient,
+        postWorkerClient
     }
 }
 

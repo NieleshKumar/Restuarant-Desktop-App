@@ -1,5 +1,4 @@
 import { useState, useRef, useContext } from 'react'
-// import { FlashMessage } from '../../components'
 import { validateLogin } from '../validate'
 import { AuthContext } from '../context'
 // import { ApiClient } from '../../utilities/ApiConstants'
@@ -8,16 +7,9 @@ import useApiClient from '../utilities/ApiConstants'
 import secureLocalStorage from "react-secure-storage"
 import { DEFAULT_SIGNUP } from '../utilities/constants'
 import { useAuthContext } from '../context/auth'
+import { getToken } from 'firebase/messaging'
+import { generateToken, messaging, vapidKey } from '../firebase'
 // import messaging from '@react-native-firebase/messaging'
-
-
-//  todo implement flash message
-const FlashMessage = () => {
-
-}
-
-// to do firebase
-const messaging = null
 
 export default function useLogin() {
   const [errors, setErrors] = useState({ username: '', password: '' })
@@ -58,7 +50,7 @@ export default function useLogin() {
 
   function onError(error) {
     console.log(error)
-    FlashMessage({ message: error ? error.message : null })
+    swal("Login failed", "Please try again later", "error")
   }
 
   const isValid = async () => {
@@ -75,8 +67,8 @@ export default function useLogin() {
       // const username = await usernameRef.current.value
       // const password = await passwordRef.current.value
       // mutate({ variables: { username, password } })
-      // const deviceId = await messaging().getToken()
-      const deviceId = null
+      const deviceId = await getToken(messaging,{vapidKey: vapidKey})
+      // const deviceId = null
       setLoading(true)
       ApiClient.post('/businessAuth/business/login',{
         username,

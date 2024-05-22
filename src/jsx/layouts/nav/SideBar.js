@@ -103,12 +103,12 @@ const SideBar = () => {
                 let menuClass = data.classsChange;
                   if(menuClass === "menu-title"){
                     return(
-                        <li key={index} className={menuClass}>{data.title}</li>
+                        <li key={`menuclas${index}`} className={menuClass}>{data.title}</li>
                     )
                   }else{
                     return(				
                       <li className={` ${ state.active === data.title ? 'mm-active' : ''}`}
-                        key={index} 
+                        key={`menuclassrelse${index}`} 
                       >
                         
                         {data.content && data.content.length > 0 ?
@@ -130,7 +130,7 @@ const SideBar = () => {
                             {data.content && data.content.map((data,index) => {									
                               return(	
                                 <>
-                                  <li key={index}
+                                  <li key={`dataconten-${index}`}
                                     className={`${ state.activeSubmenu === data.title ? "mm-active" : ""}`}                                    
                                   >
                                     {data.content && data.content.length > 0 ?
@@ -150,7 +150,7 @@ const SideBar = () => {
                                         {data.content && data.content.map((data,index) => {
                                           return(	
                                             <>
-                                              <li key={index}>
+                                              <li key={`data-content2${index}`}>
                                                 <Link className={`${path === data.to ? "mm-active" : ""}`} to={data.to}>{data.title}</Link>
                                               </li>
                                             </>

@@ -3,10 +3,10 @@ import { AuthContext } from "../context"
 import { useContext } from "react"
 import { BASE_URL, ORDER_CHAT_URL, WORKER_URL } from "./constants"
 import { useAuthContext } from "../context/auth"
+import { getToken } from "firebase/messaging"
+import { messaging, vapidKey } from "../firebase"
 // import messaging from '@react-native-firebase/messaging'
 
-// to do firebase
-const messaging = null
 
 // export const BASE_URL = "https://00a1-49-204-197-52.ngrok-free.app/"
  
@@ -45,7 +45,7 @@ const useApiClient = () => {
           async error => {
               const { config, response } = error;
             if (response && response.status === 403 && !config.__isRetryRequest) {
-                let fcmToken = await messaging().getToken()
+                let fcmToken = await getToken(messaging,{vapidKey:vapidKey})
               try {
                 const tokenResponse = await instance.post('/businessAuth/business/token', {
                     refreshToken: userData?.refreshToken,

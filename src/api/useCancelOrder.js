@@ -9,7 +9,7 @@ export default function useCancelOrder() {
   const [error, setError] = useState(false)
 
   const { ApiClient } = useApiClient()
-  const { data,setData, refetch, networkStatus } = useContext(
+  const { data,setData, refetch, networkStatus, showIncomingOrderModal, setShowIncomingOrderModal  } = useContext(
     Restaurant.Context
   )
 
@@ -47,11 +47,13 @@ export default function useCancelOrder() {
           })
         }
         setData(tempData)
+        setShowIncomingOrderModal(false)
         swal("Order cancelled", "Order has been successfully cancelled", "success")
       }
     } ).catch(err => {
       console.log({err})
       swal("Cancellation failed", "Please try again later", "error")
+      setShowIncomingOrderModal(false)
       setError(err?.error)
     }).finally(() => setLoading(false))
   }

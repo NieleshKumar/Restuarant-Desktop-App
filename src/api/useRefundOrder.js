@@ -2,9 +2,9 @@
 import { useContext, useState } from 'react'
 import useApiClient from '../utilities/ApiConstants'
 import { Restaurant } from '../context'
+import { getToken } from 'firebase/messaging'
+import { messaging, vapidKey } from '../firebase'
 
-// to do implement firebase
-const messaging = null
 
 export default function useRefundOrder() {
 
@@ -28,8 +28,7 @@ export default function useRefundOrder() {
           refundedAt,
           type,
           value,
-          // restFcm: await messaging().getToken()
-          restFcm: null
+          restFcm: await getToken(messaging,{vapidKey:vapidKey})
         }).then(res => {
           if(res.status !== 200){
             setError(res?.data?.error)

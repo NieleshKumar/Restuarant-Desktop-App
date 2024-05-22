@@ -235,3 +235,93 @@ export function formatTimeString(timeStr) {
 
   return formattedTimeString;
 }
+
+export default function validateItemData(item) {
+
+  // let valid = true
+  if(!item?.name?.length) return {valid: false, error: 'name'}
+  if(!item?.price) return {valid: false, error: 'price'}
+  if(item?.foodType === undefined)return {valid: false, error: 'foodType'}
+  if(item?.["Serving Info"] === undefined)return {valid: false, error: 'Serving Info'}
+  if(item?.["Preparation time"] === undefined)return {valid: false, error: 'Preparation time'}
+  if(item?.Category === undefined)return {valid: false, error: 'Category'}
+  if(!(item?.availabeAllDay || item?.timeSlot?.length))return {valid: false, error: 'timeSlot'}
+
+  return { valid: true,  error: ''}
+}
+
+export const parseFCMMessage = (remoteMessage) => {
+  let incomingData = JSON.parse(remoteMessage?.data?.data ?? '{}')
+  let notificationType = incomingData?.data?.type
+  return {incomingData, notificationType}
+
+}
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("FCMDatabase", 1);
+
+    request.onerror = event => reject(event.target.error);
+    request.onsuccess = event => resolve(event.target.result);
+
+    request.onupgradeneeded = event => {
+      const db = event.target.result;
+      db.createObjectStore("Messages", { keyPath: "id", autoIncrement: true });
+    };
+  });
+}
+
+// Retrieve messages from IndexedDB
+export function retrieveMessages() {
+  return openDatabase().then(db => {
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(["Messages"], "readonly");
+      const objectStore = transaction.objectStore("Messages");
+      const request = objectStore.getAll();
+
+      request.onsuccess = event => resolve(event.target.result);
+      request.onerror = event => reject(event.target.error);
+    });
+  });
+}
+
+export function getFirstMessage() {
+  return openDatabase().then(db => {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(["Messages"], "readonly");
+    const objectStore = transaction.objectStore("Messages");
+    const request = objectStore.openCursor();
+
+    request.onsuccess = event => {
+      const cursor = event.target.result;
+      if (cursor) {
+        resolve(cursor.value); // Retrieve the first message
+      } else {
+        resolve(null); // No messages in the store
+      }
+    };
+
+    request.onerror = event => reject(event.target.error);
+  });
+});
+}
+
+// Delete a message from IndexedDB
+export function deleteMessage( id) {
+  return openDatabase().then(db => {
+   
+  return new Promise((resolve, reject) => {
+    try {
+      
+      const transaction = db.transaction(["Messages"], "readwrite");
+      const objectStore = transaction.objectStore("Messages");
+      const request = objectStore.delete(id);
+  
+      request.onsuccess = () => resolve();
+      request.onerror = event => reject(event.target.error);
+    } catch (error) {
+        resolve(false)
+    }
+  });
+});
+}
