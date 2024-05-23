@@ -50,22 +50,22 @@ const Header = ({ onNote }) => {
 	const [selectCountry, setSelectCountry] = useState([LocationIcon, 'India']);
 	//For fix header
 	const [headerFix, setheaderFix] = useState(false);
-	useEffect(() => {
-		setTimeout(function () {
-			// Dropdown 
-			const dropbtn = document.getElementById("droptoggle1")
-			//let dropTooglebtn = dropbtn.getAttribute("aria-expanded");
-			function toggledrop() {
-				return dropbtn.classList.toggle("show")
-			}
-			dropbtn.addEventListener("click", toggledrop);
-		}, 500);
+	// useEffect(() => {
+	// 	setTimeout(function () {
+	// 		// Dropdown 
+	// 		const dropbtn = document.getElementById("droptoggle1")
+	// 		//let dropTooglebtn = dropbtn.getAttribute("aria-expanded");
+	// 		function toggledrop() {
+	// 			return dropbtn.classList.toggle("show")
+	// 		}
+	// 		dropbtn.addEventListener("click", toggledrop);
+	// 	}, 500);
 
-		// for header fix on scroll
-		window.addEventListener("scroll", () => {
-			setheaderFix(window.scrollY > 50);
-		});
-	}, []);
+	// 	// for header fix on scroll
+	// 	window.addEventListener("scroll", () => {
+	// 		setheaderFix(window.scrollY > 50);
+	// 	});
+	// }, []);
 
 	const handleViewOnly = () => {
 		swal({
@@ -223,7 +223,7 @@ const Header = ({ onNote }) => {
 									<input class="form-check-input"
 										type="checkbox"
 										role="switch"
-										checked={userData?.restaurantLogin?.fcmToken === fcmToken}
+										checked={userData?.restaurantLogin?.fcmToken !== fcmToken}
 										onChange={(e) => handleViewOnly(e.target.checked)}
 										color="red" style={{
 											// backgroundColor:'#20203c'

@@ -61,6 +61,7 @@ const useApiClient = () => {
                 config.headers.Authorization = `${tokenResponse.data.authToken}`;
                 let tempUser = {...userData}
                 tempUser['authToken'] = tokenResponse.data.authToken
+                tempUser['restaurantLogin']['fcmToken'] = tokenResponse?.data?.fcmToken
                 
                 saveInfoAndLogin(tempUser)
                 config.__isRetryRequest = true;
