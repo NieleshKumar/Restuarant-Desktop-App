@@ -226,6 +226,7 @@ const Provider = props => {
       let tempUser = {...userData}
       tempUser['restaurantLogin']['fcmToken'] = fcmToken
       setUserData(tempUser)
+      secureLocalStorage.setItem('userData', JSON.stringify(data))
       swal("You will receive orders on this device",{icon: 'success'})
       return true
     }).catch(err => {

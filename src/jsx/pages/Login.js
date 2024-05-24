@@ -9,6 +9,8 @@ import secureLocalStorage from "react-secure-storage"
 import logo from '../../images/logo-full.png'
 import bgimage from '../../images/login-img/pic-5.jpg';
 import useLogin from '../../api/useLogin';
+import swal from 'sweetalert';
+import { requestPermission } from '../../firebase';
 
 function Login (props) {
 	const navigate = useNavigate();
@@ -26,7 +28,47 @@ function Login (props) {
     const  [errorsObj, setErrorsObj] = useState ({ username: '', password: '' })
     const dispatch = useDispatch();
 
+
+	function loginFailed () {
+		swal("Login failed", `
+		Notification permission not granted\n 
+		1. Open your browser settings.\n
+		2. Navigate to Privacy and Security settings.\n
+		3. Find the Notifications section.\n
+		4. Allow notifications for this site.\n`, "error")
+	}
+
+	function loginUser(e) {
+		e.preventDefault();
+		if(Notification.permission === 'granted'){
+			handleLogin(e)
+			return
+		}
+		swal({
+			title: "Notifications need to be allowed to Login",
+			text:
+				`Please allow notifications to continue`,
+			icon: "warning",
+			buttons: true,
+			dangerMode: true,
+		}).then((res) => {
+			if (res) {
+				requestPermission().then(res => {
+					if(res && Notification.permission === 'granted'){
+						handleLogin(e)
+					}
+					else{
+						loginFailed
+					}
+				})
+			} else {
+			}
+		})
+	}
+
     function handleLogin(e) {
+
+		
         e.preventDefault();
         let error = false;
         const errorObj = { ...errorsObj };
@@ -103,7 +145,7 @@ function Login (props) {
 												{props.successMessage}
 											</div>
 										)}
-										<form onSubmit={handleLogin}>
+										<form onSubmit={loginUser}>
 											<div className="mb-3">
 												<label className="mb-1"><strong>UserName</strong></label>
 												<input type="username" className="form-control" value={username} onChange={(e) => setUserName(e.target.value)} />

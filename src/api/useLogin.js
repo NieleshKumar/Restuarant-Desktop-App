@@ -9,6 +9,7 @@ import { DEFAULT_SIGNUP } from '../utilities/constants'
 import { useAuthContext } from '../context/auth'
 import { getToken } from 'firebase/messaging'
 import { generateToken, messaging, vapidKey } from '../firebase'
+import { notificationFailed } from '../utilities/commonUtilities'
 // import messaging from '@react-native-firebase/messaging'
 
 export default function useLogin() {
@@ -68,6 +69,11 @@ export default function useLogin() {
       // const password = await passwordRef.current.value
       // mutate({ variables: { username, password } })
       const deviceId = await getToken(messaging,{vapidKey: vapidKey})
+      if(!deviceId){
+        notificationFailed("Login failed")
+        setLoading(false)
+        return
+      }
       // const deviceId = null
       setLoading(true)
       ApiClient.post('/businessAuth/business/login',{

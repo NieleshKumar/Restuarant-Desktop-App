@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect } from 'react';
 /// Components
 import Index from "./jsx";
 import { connect, useDispatch } from 'react-redux';
-import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 // action
 import { checkAutoLogin } from './services/AuthService';
 import { isAuthenticated } from './store/selectors/AuthSelectors';
@@ -68,9 +68,12 @@ function App(props) {
   let routeblog = (
    
     <Routes>
+       <Route exact path="/"  element={ <Navigate to="/login" replace />}/>
+          
       <Route path='/login' element={<Login />} />
       <Route path='/page-register' element={<SignUp />} />
       <Route path='/page-forgot-password' element={<ForgotPassword />} />
+      <Route exact path="*"  element={ <Navigate to="/login" replace />}/>
     </Routes>
     
   );

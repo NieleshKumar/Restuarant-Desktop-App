@@ -3,6 +3,7 @@ import { MAX_TIME } from './enums'
 import { BASE_URL, GET_CHAT_URL, availableDiscountOptions, availableDiscounts, availableMinimumPrice, discountDurations, offerError } from './constants'
 // import messaging from '@react-native-firebase/messaging'
 import axios from 'axios'
+import swal from 'sweetalert'
 // import { Image as ImageCompressor} from 'react-native-compressor';
 // import { BASE_URL } from './ApiConstants'
 
@@ -324,4 +325,40 @@ export function deleteMessage( id) {
     }
   });
 });
+}
+
+export function notificationFailed (msg = null) {
+  swal(` ${msg ?? "Login failed"}`, `
+  Notification permission not granted\n 
+  1. Open your browser settings.\n
+  2. Navigate to Privacy and Security settings.\n
+  3. Find the Notifications section.\n
+  4. Allow notifications for this site.\n`, "error")
+}
+
+export async function getNotificationPermission(callback = () => { }, failMsg = null) {
+  if (Notification.permission === 'granted') {
+    callback()
+    return
+  }
+  swal({
+    title: "Notifications need to be allowed to Login",
+    text:
+      `Please allow notifications to continue`,
+    icon: "warning",
+    buttons: true,
+    dangerMode: true,
+  }).then((res) => {
+    if (res) {
+      requestPermission().then(res => {
+        if (res && Notification.permission === 'granted') {
+          callback()
+        }
+        else {
+          notificationFailed(failMsg)
+        }
+      })
+    } else {
+    }
+  })
 }

@@ -125,11 +125,10 @@ const SideBar = () => {
                               <span className="nav-text">{data.title}</span>
                           </NavLink>
                         }
-                        <Collapse in={state.active === data.title ? true :false}>
-                          <ul className={`${menuClass === "mm-collapse" ? "mm-show" : ""}`}>
+                        <Collapse key={'side -collapse'} in={state.active === data.title ? true :false}>
+                          <ul key={"ul-collapse"} className={`${menuClass === "mm-collapse" ? "mm-show" : ""}`}>
                             {data.content && data.content.map((data,index) => {									
                               return(	
-                                <>
                                   <li key={`dataconten-${index}`}
                                     className={`${ state.activeSubmenu === data.title ? "mm-active" : ""}`}                                    
                                   >
@@ -149,17 +148,17 @@ const SideBar = () => {
                                       <ul className={`${menuClass === "mm-collapse" ? "mm-show" : ""}`}>
                                         {data.content && data.content.map((data,index) => {
                                           return(	
-                                            <>
+                                            
                                               <li key={`data-content2${index}`}>
                                                 <Link className={`${path === data.to ? "mm-active" : ""}`} to={data.to}>{data.title}</Link>
                                               </li>
-                                            </>
+                                            
                                           )
                                         })}
                                       </ul>
                                     </Collapse>
                                   </li>
-                                </>
+                                
                               )
                             })}
                           </ul>

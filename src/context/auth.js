@@ -3,6 +3,7 @@ import React, { useContext, useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import secureLocalStorage from "react-secure-storage"
 import { messaging, vapidKey } from "../firebase"
+import { notificationFailed } from "../utilities/commonUtilities"
 
 const Context = React.createContext({})
 const Provider = props => {
@@ -20,7 +21,13 @@ const Provider = props => {
     const initialiseApp = async () => {
         const token = await secureLocalStorage.getItem('token')
         const data = await secureLocalStorage.getItem('userData')
-        const deviceToken = await getToken(messaging,{vapidKey: vapidKey})
+        let deviceToken = null
+        try {
+            
+            deviceToken =  await getToken(messaging,{vapidKey: vapidKey})
+        } catch (error) {
+            notificationFailed("Notification permission needed!")
+        }
         setFcmToken(deviceToken)
         try {
             if (data) setUserData(JSON.parse(data))
