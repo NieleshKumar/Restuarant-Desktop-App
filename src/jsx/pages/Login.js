@@ -35,7 +35,7 @@ function Login (props) {
 		1. Open your browser settings.\n
 		2. Navigate to Privacy and Security settings.\n
 		3. Find the Notifications section.\n
-		4. Allow notifications for this site.\n`, "error")
+		4. Allow notifications for this site.\n`, "info")
 	}
 
 	function loginUser(e) {

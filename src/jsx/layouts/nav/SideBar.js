@@ -169,7 +169,7 @@ const SideBar = () => {
               })}
           
           </ul>
-          <div className="plus-box">
+          {/* <div className="plus-box">
               <div className="d-flex align-items-center">
                 <h5>Upgrade your Account to Get Free Voucher</h5>				
               </div>
@@ -180,7 +180,7 @@ const SideBar = () => {
               <p className="fs-12">Made with 
                 <span className="heart" onClick={()=>heartBlast()}></span> by DexignLab
               </p>
-          </div>
+          </div> */}
         </PerfectScrollbar>
       </div>
     );

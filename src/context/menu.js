@@ -36,14 +36,16 @@ const Provider = props => {
       menu?.forEach((categoryItem, index) => {
         let tempCategory = {
           id: index,
-          category: categoryItem?.name
+          category: categoryItem?.name,
+          available: categoryItem?.available
         }
         let tempItems = []
         categoryItem?.items?.forEach((item,iIndex) => {
           tempItems.push({
             id: item?.id, 
             name: item?.itemData?.name, 
-            price: item?.itemData?.price
+            price: item?.itemData?.price,
+            available: item?.available
           })
         })
         tempCategory = {...tempCategory, items: tempItems}
@@ -51,12 +53,11 @@ const Provider = props => {
       })
       setSimpleMenu(tempMenu)
       if(!initialMenu && menu){
-        setInitialMenu([...menu])
+        setInitialMenu([...tempMenu])
       }
     },[menu])
 
     const handleUpdateCategories = async () => {
-      console.log('editedCatgeory?.cIndex',editedCatgeory?.cIndex)
       let tempMenu = [...menu]
       if(editedCatgeory?.type === 'edit'){
         tempMenu[editedCatgeory?.cIndex]['name'] = editedCatgeory?.value
@@ -113,7 +114,9 @@ const Provider = props => {
             handleUpdateCategories,
             handleDeleteCategory,
             needToUpdateMenu,
-            setNeedToUpdateMenu
+            setNeedToUpdateMenu,
+            initialMenu,
+            setInitialMenu
           }}
           >
             {props.children}

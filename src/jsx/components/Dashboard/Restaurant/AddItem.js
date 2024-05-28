@@ -2,9 +2,15 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Button, Col, Container, Dropdown, ListGroup, Modal } from 'react-bootstrap'
 import { useMenuContext } from '../../../../context/menu'
 import useMenuApi from '../../../../api/MenuApi/useMenuApi'
-import { baseItemData } from '../../../../utilities/constants'
+import { baseItemData, valueToLabel } from '../../../../utilities/constants'
 import validateItemData, { formatTimeString, hasValue } from '../../../../utilities/commonUtilities'
-import TimePicker from 'react-time-picker/dist/TimePicker'
+// import TimePicker from 'react-time-picker/dist/TimePicker'
+// import TimePicker from '@ashwinthomas/react-time-picker-dropdown';
+import TimePicker from 'react-bootstrap-time-picker';
+import { timeFromInt } from 'time-number';
+import { timeToInt } from 'time-number';
+import AddImage from './AddImage'
+import swal from 'sweetalert'
 
 export default function AddItem({ iIndex = null, cIndex = null, itemId = null }) {
     const gstSlabs = [0, 5, 12, 18, 28]
@@ -40,7 +46,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
             setSaving(true)
             updateMenuItem(cIndex ?? data?.["Category"], iIndex, data)
                 .then(res => {
-                    //     console.log('res',res)
+                    setItemUpdated(false)
                     // res ? alert("Menu updated Sucessfully") : alert(updateFailedMsg)
                 })
                 .catch(err => {
@@ -49,7 +55,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                 })
                 .finally(() => setSaving(false))
         } else {
-            alert(`${valueToLabel[dataValid?.error]} is not valid. Please verify!`)
+            swal(`${valueToLabel[dataValid?.error]} is not valid. Please verify!`, {icon:'error'})
         }
 
     }
@@ -65,6 +71,15 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
         setItemUpdated(true)
     }
 
+    const handleImageChange = (image) => {
+        let compressedImage = image
+        setData({
+            ...data,
+            imageAsset: compressedImage,
+            image: "image?.path"
+        })
+        setItemUpdated(true)
+    }
 
     const addTimeSlot = () => {
         if (data?.timeSlot?.length) {
@@ -113,12 +128,19 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
         tempTimeSlot[index][type] = value
 
         handleChange('timeSlot')([...tempTimeSlot])
-        handleChange('availabeAllDay')(false)
     }
 
     const handleDeleteSlot = (index) => {
-        handleChange('timeSlot')(data?.timeSlot?.filter((slot, idx) => idx !== index))
+        let newData = data?.timeSlot?.filter((slot, idx) => idx !== index)
+        handleChange('timeSlot')(newData)
+        
     }
+
+    useEffect(() => {
+            handleChange('availabeAllDay')(!data?.timeSlot?.length)
+        
+
+    },[data?.timeSlot])
 
     const handleVariant = (index, value, key) => {
 
@@ -187,14 +209,17 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                     {saving ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>  : "Save"}
                 </Button>
 
-                <Button className="me-2 mb-2 align-self-end" variant="danger" onClick={() => dispatch({ type: 'addMenu' })}>
+                {/* <Button className="me-2 mb-2 align-self-end" variant="danger" onClick={() => dispatch({ type: 'addMenu' })}>
                     <span className="btn-icon-start text-danger">
                         <i className="fa fa-window-close color-danger" />
                     </span>
                     Close
-                </Button>
+                </Button> */}
             </div>
             <div className='card-body'>
+                <div className='d-flex justify-content-between align-items-center'>
+                    
+                <div>
                 <h5 className="modal-title mb-2" id="exampleModalLabel" >Category</h5>
                 <Dropdown className='mb-2' onSelect={e => handleChange('Category')(e)}>
                     <Dropdown.Toggle variant="primary">
@@ -212,6 +237,10 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
 
                     </Dropdown.Menu>
                 </Dropdown>
+                </div>
+                {/* <img src='' alt='upload Imahe' height={''}/> */}
+                <AddImage image={data?.imageAsset} setImage={handleImageChange}/>
+                </div>
 
                 <div className="modal-inside">
                     <label className="form-label">Item Title</label>
@@ -333,17 +362,20 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                     </label>
                 </div>
                 {
-                    data?.timeSlot?.map((slot, index) => {
+                    data?.timeSlot?.length ? data?.timeSlot?.map((slot, index) => {
                         return (
-
+                            
                             <div className='d-flex justify-content-between' key={`time-${index}`}>
                                 <div className=" d-flex  ">
                                     <div style={{ marginRight: '2rem' }}>
                                         <label >From: </label>
                                         <div className="row picker-data">
-                                            <div className="col-md-6 col-xl-3 col-xxl-6 mb-3">
-                                                <div className="color-time-picker style-1">
-                                                    <TimePicker value={slot?.from ?? new Date()} format={"HH:m a"} onChange={e => handleSlotTimeChange('from', e, index)} />
+                                            <div className="col-md-6 col-xl-3 col-xxl-6 mb-6">
+                                                <div className="color-time-picker style-1" style={{width: '10rem'}}>
+                                                    <TimePicker 
+                                                        value={ timeToInt(slot?.from ?? "00:00"  )} 
+                                                        onChange={(time) => handleSlotTimeChange('from', timeFromInt(time), index)}
+                                                        />
                                                 </div>
                                             </div>
                                         </div>
@@ -351,9 +383,13 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                                     <div style={{ marginRight: '2rem' }}>
                                         <label >To: </label>
                                         <div className="row picker-data">
-                                            <div className="col-md-6 col-xl-3 col-xxl-6 mb-3">
-                                                <div className="color-time-picker style-1">
-                                                    <TimePicker value={slot?.to ?? new Date()} format={"HH:m a"} onChange={e => handleSlotTimeChange('to', e, index)} />
+                                            <div className="col-md-6 col-xl-3 col-xxl-6 mb-6">
+                                                <div className="color-time-picker style-1" style={{width: '10rem'}}>
+                                                    {/* <TimePicker value={slot?.to ?? new Date()} format={"HH:m a"} onChange={e => handleSlotTimeChange('to', e, index)} /> */}
+                                                    <TimePicker 
+                                                        value={ timeToInt(slot?.to ?? "00:00" )} 
+                                                        onChange={(time) => handleSlotTimeChange('to', timeFromInt(time), index)}
+                                                        />
                                                 </div>
                                             </div>
                                         </div>
@@ -372,7 +408,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
 
                             </div>
                         )
-                    })}
+                    }) : null}
                 <Button className=" mt-4 me-2 mb-2 align-self-end" variant="info" onClick={addTimeSlot}>
                     <span className="btn-icon-start text-info">
                         <i className="fa fa-plus color-info" />

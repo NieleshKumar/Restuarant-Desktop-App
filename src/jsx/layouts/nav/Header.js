@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Dropdown } from "react-bootstrap";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
@@ -18,6 +18,7 @@ import HeaderSlider from './HeaderSlider';
 import profile from "../../../images/banner-img/pic-1.png";
 import { useAuthContext } from "../../../context/auth";
 import { useRestaurantContext } from "../../../context/restaurant";
+import { setNextTimer } from "../../../utilities/commonUtilities";
 
 const LocationIcon = <i className="fa-solid fa-location-dot mx-2 " />;
 
@@ -44,28 +45,20 @@ const Header = ({ onNote }) => {
 	const {
 		online,
 		updateOnline,
-		changeViewOnlyMode
+		changeViewOnlyMode,
+		data,
+		setData
 	}
 		= useRestaurantContext()
+
+	const timeRef = useRef(null)
 	const [selectCountry, setSelectCountry] = useState([LocationIcon, 'India']);
 	//For fix header
 	const [headerFix, setheaderFix] = useState(false);
-	// useEffect(() => {
-	// 	setTimeout(function () {
-	// 		// Dropdown 
-	// 		const dropbtn = document.getElementById("droptoggle1")
-	// 		//let dropTooglebtn = dropbtn.getAttribute("aria-expanded");
-	// 		function toggledrop() {
-	// 			return dropbtn.classList.toggle("show")
-	// 		}
-	// 		dropbtn.addEventListener("click", toggledrop);
-	// 	}, 500);
+	const [timerId, setTimerId] = useState(null);
+	const [currentOrders, setCurrentOrders] = useState(data?.restaurantOrders)
 
-	// 	// for header fix on scroll
-	// 	window.addEventListener("scroll", () => {
-	// 		setheaderFix(window.scrollY > 50);
-	// 	});
-	// }, []);
+	
 
 	const handleViewOnly = () => {
 		swal({
@@ -94,6 +87,25 @@ const Header = ({ onNote }) => {
             
         }
     },[userData])
+
+	// const handleSetData = (newOrders) => {
+	// 	setData({restaurantOrders: newOrders})
+	// }
+
+	// useEffect(() => {
+
+	// 	if(data?.restaurantOrders?.length){
+	// 		if (timerId) {
+	// 			clearTimeout(timerId);
+	// 		  }
+	// 		  setNextTimer(currentOrders,setCurrentOrders,timerId,setTimerId);
+	// 	}
+
+	// },[data])
+
+	// useEffect(() => {
+
+	// },[])
 
 
 	const handleStatusChange = (value) => {

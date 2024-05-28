@@ -6,8 +6,8 @@ export const outOfStockOptions = [
     "Turn on tomorrow",
     "I will turn on myself"
 ]
-// export const BASE_URL = "http://65.0.176.122/"
-export const BASE_URL = "http://localhost:3000/"
+export const BASE_URL = "http://65.0.71.199/"
+// export const BASE_URL = "http://localhost:3000/"
 export const WORKER_URL = "https://updatemenu.p-vams-kiran.workers.dev/"
 // export const WORKER_URL = "http://localhost:8787/"
 export const GET_CHAT_URL = "https://pub-5cde4534d2f7408caf448dff3ea19539.r2.dev/"

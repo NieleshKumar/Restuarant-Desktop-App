@@ -6,6 +6,8 @@ import { useMenuContext } from '../../../../context/menu';
 import { BASE_ITEM } from '../../../../utilities/constants';
 import AddItem from './AddItem';
 import EditItem from './EditItem';
+import { isMenuEqual } from '../../../../utilities/commonUtilities';
+import AddCategory from './AddCategory';
 
 function reducer(state, action) {
     if (action.type === "addMenu") {
@@ -23,6 +25,14 @@ function EditMenu() {
     const [selectedItem, setSelectedItem] = useState(null);
     const [itemInfo, setItemInfo] = useState(null)
     const [addItem, setAddItem] = useState(false)
+    const {
+        showCategoryDialog,
+        editedCatgeory, 
+        setEditedCatgeory,
+        setShowCategoryDialog,
+        handleUpdateCategories,
+        handleDeleteCategory
+    } = useMenuContext()
     const cookingTimes = Array(6).fill(0).map((_, i) => (i + 1) * 5);
     const {
         menu,
@@ -34,7 +44,9 @@ function EditMenu() {
         needToUpdateMenu,
         setNeedToUpdateMenu,
         itemUpdated,
-        setItemUpdated
+        setItemUpdated,
+        initialMenu,
+        setInitialMenu
     } = useMenuContext()
     const { getMenu } = useMenuApi()
     const [currentItem, setCurrentitem] = useState(null)
@@ -43,8 +55,17 @@ function EditMenu() {
     const updateCategoryAvailability = (i) => {
         let tempMenu = [...menu]
         tempMenu[i]['available'] = !tempMenu?.[i]?.['available']
+        // console.log('initialMenu',initialMenu, 'menu',menu)
+        setMenuUpdated(!isMenuEqual(tempMenu,initialMenu))
         setMenu(tempMenu)
-        setMenuUpdated(true)
+
+    }
+    const updateItemAvailability = (cIndex,iIndex) => {
+        let tempMenu = [...menu]
+        tempMenu[cIndex]['items'][iIndex]['available'] = !tempMenu[cIndex]['items'][iIndex]['available']
+        // console.log('initialMenu',initialMenu, 'menu',menu)
+        setMenuUpdated(!isMenuEqual(tempMenu,initialMenu))
+        setMenu(tempMenu)
 
     }
 
@@ -108,13 +129,22 @@ function EditMenu() {
                     <div className="col-xl-4" >
                         <div className="card" style={{maxHeight: '108vh', overflow: 'scroll'}}>
                             <div className='d-flex justify-content-between'>
-                                <h4 className='mt-3 ms-5'>Menu Listing</h4>
-                                <Button className="mt-3 me-2 mb-2 align-self-end " variant="secondary" onClick={() => dispatch({ type: 'addCategory' })}>
+                                <h4 className='mt-3 ms-5'>{!menuUpdated ?  "Menu Listing" : "Menu updated"}</h4>
+                               {!menuUpdated ? <Button className="mt-3 me-2 mb-2 align-self-end " variant="secondary" onClick={() => {
+                                setEditedCatgeory({cIndex: null, type: 'add', value: ''})
+                                setShowCategoryDialog(true)
+                               }}>
                                     <span className="btn-icon-start text-secondary">
                                         <i className="fa fa-plus color-secondary" />
                                     </span>
                                     Add new category
-                                </Button>
+                                </Button>:
+                                <Button className="mt-3 me-2 mb-2 align-self-end " variant="secondary" onClick={() => dispatch({ type: 'addCategory' })}>
+                                    <span className="btn-icon-start text-secondary">
+                                        <i className="fa fa-plus color-secondary" />
+                                    </span>
+                                    Save changes
+                                </Button>}
                             </div>
                             <div className="card-body" style={{maxHeight: '100vh', overflow: 'scroll'}}>
                                 <Accordion className={"accordion accordion-primary-solid"} defaultActiveKey="0">
@@ -141,13 +171,22 @@ function EditMenu() {
                                                                 type="switch"
                                                                 id="custom-switch"
                                                                 label=""
-                                                                value={data?.avaiable}
+                                                                checked={data?.available}
                                                                 onChange={() => updateCategoryAvailability(i)}
                                                                 style={{ cursor: 'pointer' }}
                                                             />
                                                         </h4>
                                                     </div>
-                                                    {data?.items?.map((item, ind) => (
+                                                    <h6 onClick={() => {
+                                                        setEditedCatgeory({cIndex: i, type: 'edit', value: data?.name})
+                                                        setShowCategoryDialog(true)
+                                                    }} style={{ textAlign: 'center', cursor: 'pointer', textDecoration: 'underLine' }}>
+                                                        <i className="fa-solid fa-edit"></i>
+                                                        Edit Category
+                                                        </h6>
+                                                    {data?.items?.map((item, ind) => {
+                                                       
+                                                        return(
                                                         <div
                                                             className={`${ind === selectedItem?.iIdx && i === selectedItem?.cIdx ? 'orderin-selected' : 'orderin-bx'} d-flex align-items-center justify-content-between`}
                                                             key={`dataItem-${ind}-${i}`}
@@ -186,13 +225,15 @@ function EditMenu() {
                                                                         type="switch"
                                                                         id="custom-switch"
                                                                         label=""
+                                                                        checked={item?.available}
+                                                                        onChange={() => updateItemAvailability(i,ind)}
                                                                         style={{ cursor: 'pointer' }}
                                                                     />
                                                                 </h4>
                                                                 <Link to={"#"} className="icon-bx"><i className="fa-solid fa-angle-right"></i></Link>
                                                             </div>
                                                         </div>
-                                                    ))}
+                                                    )})}
                                                 </div>
                                             </Accordion.Collapse>
                                         </Accordion.Item >
@@ -220,38 +261,9 @@ function EditMenu() {
                 </div>
 
             </div>
-            <Modal
-                className="modal fade"
-                show={state.addCategory}
-                onHide={() => dispatch({ type: 'addCategory' })}
-                fullscreen={"xl-down"}
-                backdrop={'static'}
-                centered
-                onEscapeKeyDown={(e) => e.preventDefault()}
-            >
-                <div className="modal-header">
-                    <h5 className="modal-title" id="exampleModalLabel" >Add New Category</h5>
-                    <button type="button" className="btn-close" onClick={() => dispatch({ type: 'addCategory' })}></button>
-                </div>
-                <div className="modal-body">
-                    <div className="row">
-                        <div className="col-xl-12">
-                            <form>
-                                <h5 className="modal-title mb-2" id="exampleModalLabel" >Category title</h5>
-
-                                <div className="modal-inside">
-                                    <input type="text" className="form-control" id="exampleInputText" placeholder="" />
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-                <div className="modal-footer">
-                    <button type="button" className="btn btn-secondary" onClick={() => dispatch({ type: 'addCategory' })}>Close</button>
-                    <button type="button" className="btn btn-primary" onClick={() => dispatch({ type: 'addCategory' })}>Add</button>
-                </div>
-
-            </Modal>
+            {
+                setShowCategoryDialog ? <AddCategory /> : null
+            }
 
 
         </>

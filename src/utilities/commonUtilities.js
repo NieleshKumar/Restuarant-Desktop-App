@@ -4,6 +4,7 @@ import { BASE_URL, GET_CHAT_URL, availableDiscountOptions, availableDiscounts, a
 // import messaging from '@react-native-firebase/messaging'
 import axios from 'axios'
 import swal from 'sweetalert'
+import secureLocalStorage from 'react-secure-storage'
 // import { Image as ImageCompressor} from 'react-native-compressor';
 // import { BASE_URL } from './ApiConstants'
 
@@ -123,7 +124,8 @@ export function generateRandomCode() {
 }
 
 export const getBase64Image = (data) => {
-  return `data:image/*;base64,${data}`
+  return data?.slice(0,10) === "data:image" ?
+   data : `data:image/*;base64,${data}`
 }
 // todo add ImageCompressor
 // export const compressImage = async (path, quality) => {
@@ -333,7 +335,7 @@ export function notificationFailed (msg = null) {
   1. Open your browser settings.\n
   2. Navigate to Privacy and Security settings.\n
   3. Find the Notifications section.\n
-  4. Allow notifications for this site.\n`, "error")
+  4. Allow notifications for this site.\n`, "info")
 }
 
 export async function getNotificationPermission(callback = () => { }, failMsg = null) {
@@ -345,7 +347,7 @@ export async function getNotificationPermission(callback = () => { }, failMsg = 
     title: "Notifications need to be allowed to Login",
     text:
       `Please allow notifications to continue`,
-    icon: "warning",
+    icon: "info",
     buttons: true,
     dangerMode: true,
   }).then((res) => {
@@ -361,4 +363,105 @@ export async function getNotificationPermission(callback = () => { }, failMsg = 
     } else {
     }
   })
+}
+
+const getRandomInt = (min, max, multiple = 1) => {
+  const random = Math.floor(Math.random() * ((max - min + 1) / multiple)) * multiple + min;
+  return random;
+};
+
+export function generateFakeOrders() {
+  let fakeOrder = require("../../src/dummyData/fakeOrder2.json")
+  let fakeOrders = []
+  for(let i = 0; i < 10; i++){
+    let newOrder = {...fakeOrder}
+    const orderStatus = Math.random() < 0.5 ? 'PENDING' : 'ACCEPTED';
+    const now = Date.now();
+    if (orderStatus === 'PENDING') {
+      newOrder = {
+        ...newOrder,
+        orderId: newOrder?.orderId + i,
+        orderStatus,
+        createdAt: now - getRandomInt(0, 30000), // within past 30 seconds
+      };
+    } else {
+      newOrder = {
+        ...newOrder,
+        orderId: newOrder?.orderId + i,
+        orderStatus,
+        acceptedAt: now,
+        preparationTime: getRandomInt(5, 60, 5), // multiples of 5 between 5 and 60
+      };
+    }
+    fakeOrders.push(newOrder)
+  }
+  return fakeOrders
+}
+
+export const setNextTimer = (orders, setOrders = () => {}, timerId, setTimerId) => {
+  if (timerId) {
+    clearTimeout(timerId);
+  }
+  let sortedOrders = [...orders].sort((a, b) => {
+    const now = Date.now();
+    const timeA = a.orderStatus === 'PENDING'
+      ? a.createdAt + 30000 - now
+      : a.acceptedAt + a.preparationTime * 1000 - now;
+    const timeB = b.orderStatus === 'PENDING'
+      ? b.createdAt + 30000 - now
+      : b.acceptedAt + b.preparationTime * 1000 - now;
+    return timeA - timeB;
+  });
+  sortedOrders = sortedOrders?.filter(o =>  o.orderStatus !== "COMPLETED")
+  if (sortedOrders.length === 0)  {console.log('All done'); return;}
+
+  const nextOrder = sortedOrders[0];
+  const now = Date.now();
+  const nextTime = nextOrder.orderStatus === 'PENDING'
+    ? nextOrder.createdAt + 30000 - now
+    : nextOrder.acceptedAt + nextOrder.preparationTime * 1000 - now;
+
+  console.log(`Setting timer for Order ${nextOrder.orderId} with status ${nextOrder.orderStatus} in ${nextTime/1000} secs`);
+
+  const timer = setTimeout(() => {
+    setOrders(prevOrders => {
+      const updatedOrders = prevOrders.filter(o => o.orderId !== nextOrder.orderId && o.orderStatus !== "COMPLETED");
+      const order = prevOrders.find(o => o.orderId === nextOrder.orderId);
+      if (order && order.orderStatus === nextOrder.orderStatus && order.orderStatus !== "COMPLETED") {
+        console.log(`Order ${order.orderId} with status ${order.orderStatus} is being logged.`);
+      }
+      return updatedOrders;
+    });
+  }, nextTime);
+
+  setTimerId(timer);
+};
+
+export const intializeLocalStorage = () =>{
+  secureLocalStorage.removeItem('lastFetchOrder')
+}
+
+export const isMenuEqual = (menu1, menu2) => {
+
+  let valueUnchanged = true
+
+  if (menu1?.length !== menu1?.length) { return false }
+
+  menu1.forEach((category, cIndex) => {
+    if (valueUnchanged) {
+      if (category?.available !== menu2?.[cIndex]?.available) {
+        valueUnchanged = false
+      } else {
+        category?.items?.forEach((item, iIndex) => {
+          if (valueUnchanged) {
+
+            if (item?.available !== menu2?.[cIndex]?.['items']?.[iIndex]?.available) {
+              valueUnchanged = false
+            }
+          }
+        })
+      }
+    }
+  })
+  return valueUnchanged
 }

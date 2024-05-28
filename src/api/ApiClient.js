@@ -26,16 +26,18 @@ const useApiClient = () => {
     //     logout()
     // }
     
-    const getInstance = (url = BASE_URL) => {
+    const getInstance = (url = BASE_URL, allowCors = false) => {
         const instance = axios.create({
             baseURL: url,
             timeout: 15 * 1000, // Adjust timeout as needed
-            headers: {
+            headers: allowCors ? {
+              "Access-Control-Allow-Origin": "*",
               Authorization: userData?.authToken,
-              // 'Content-Type': 'application/x-www-form-urlencoded',
-              "Access-Control-Allow-Origin": "Origin"
-          }
+          } : {
+            Authorization: userData?.authToken,
+        }      
           });
+          
         instance.interceptors.request.use(function (config) {
           // Log the route being called
           console.log('Calling API route:', config.url);
@@ -48,6 +50,9 @@ const useApiClient = () => {
           response => response,
           async error => {
               const { config, response } = error;
+              if (response && response.status === 401 ) {
+                logout()
+              }
             if (response && response.status === 403 && !config.__isRetryRequest) {
                 let fcmToken = await getToken(messaging,{vapidKey:vapidKey})
                 
@@ -95,7 +100,7 @@ const useApiClient = () => {
   } 
 
   const ApiClient = getInstance()
-  const WorkerClient = getInstance(WORKER_URL)
+  const WorkerClient = getInstance(WORKER_URL, true)
   const orderClient = getInstance(ORDER_CHAT_URL)
     return{
         ApiClient,

@@ -4,7 +4,7 @@ import { useContext, useEffect, useState } from "react"
 import axios from "axios"
 import { useMenuContext } from "../../context/menu"
 import { IMAGES_URL, MENU_URL } from "../../utilities/constants"
-import { menuToImageMapper } from "../../utilities/commonUtilities"
+import { generateRandomCode, menuToImageMapper } from "../../utilities/commonUtilities"
 import secureLocalStorage from "react-secure-storage"
 import { useAuthContext } from "../../context/auth"
 import useApiClient, { multiPartHeader } from "../ApiClient"
@@ -28,7 +28,9 @@ export default function useMenuApi() {
         savingMenu, 
         setSavingMenu,
         needToUpdateMenu,
-        setNeedToUpdateMenu
+        setNeedToUpdateMenu,
+        initialMenu,
+        setInitialMenu
      } = useMenuContext()
 
     let restaurantId = userData?.restaurantLogin?.restaurantId
@@ -103,13 +105,14 @@ export default function useMenuApi() {
         }
             // let res = await WorkerClient.put('/business/updateMenu', payload)
             // let res = {status: 200}
-            let res2 = await postWorkerClient('business/updateMenu',payload)
+            let res2 = await WorkerClient.put('business/updateMenu',payload)
             let tempMenu = [...menu]
             tempMenu[cIndex]['items'][iIndex]['itemData'] = itemInfo
             setMenu([...tempMenu])
-            await secureLocalStorage.setItem('menu',JSON.stringify(tempMenu))
+            secureLocalStorage.setItem('menu',JSON.stringify(tempMenu))
             setSavingMenu(false)
             setMenuUpdated(false)
+            console.log('iii');setInitialMenu([...tempMenu])
             swal("Item updated success", "Item has been updated successfully", "success")
             return res2?.ok
         } catch (error) {
@@ -122,6 +125,11 @@ export default function useMenuApi() {
     const addItem = async (cIndex, iIndex = null, itemInfo) => {
         setSavingMenu(true)
         try {
+            let newItem = {
+                id: generateRandomCode(),
+                available: true,
+                'itemData' : itemInfo
+            }
             let res = await WorkerClient.put('/business/updateMenu', {
                 
                     "type": "addItem",
@@ -129,9 +137,13 @@ export default function useMenuApi() {
                         "id": restaurantId,
                         "cIndex": cIndex,
                         "iIndex": iIndex,
-                        "itemInfo" : itemInfo
+                        "itemInfo" : newItem
                     }
             })
+            let tempMenu = [...menu]
+            tempMenu[cIndex]['items'].push(newItem)
+            setMenu([...tempMenu])
+            secureLocalStorage.setItem('menu',JSON.stringify(tempMenu))
             setSavingMenu(false)
             setMenuUpdated(false)
             swal("Item add success", "Item has been added successfully", "success")
