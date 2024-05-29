@@ -445,7 +445,7 @@ export const isMenuEqual = (menu1, menu2) => {
 
   let valueUnchanged = true
 
-  if (menu1?.length !== menu1?.length) { return false }
+  if (menu1?.length !== menu2?.length) { return false }
 
   menu1.forEach((category, cIndex) => {
     if (valueUnchanged) {

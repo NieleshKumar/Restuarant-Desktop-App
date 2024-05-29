@@ -12,6 +12,7 @@ const Provider = props => {
 
     const [menu, setMenu] = useState(null)
     const [initialMenu, setInitialMenu] = useState(null)
+    const [selectedItem, setSelectedItem] = useState(null);
     const [simpleMenu, setSimpleMenu] = useState(null)
     const [menuUpdated, setMenuUpdated] = useState(false)
     const [simpleView, setSimpleView] = useState(true)
@@ -116,7 +117,9 @@ const Provider = props => {
             needToUpdateMenu,
             setNeedToUpdateMenu,
             initialMenu,
-            setInitialMenu
+            setInitialMenu,
+            selectedItem,
+            setSelectedItem
           }}
           >
             {props.children}

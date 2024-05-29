@@ -30,7 +30,8 @@ export default function useMenuApi() {
         needToUpdateMenu,
         setNeedToUpdateMenu,
         initialMenu,
-        setInitialMenu
+        setInitialMenu,
+        setSelectedItem
      } = useMenuContext()
 
     let restaurantId = userData?.restaurantLogin?.restaurantId
@@ -112,7 +113,43 @@ export default function useMenuApi() {
             secureLocalStorage.setItem('menu',JSON.stringify(tempMenu))
             setSavingMenu(false)
             setMenuUpdated(false)
-            console.log('iii');setInitialMenu([...tempMenu])
+            setInitialMenu([...tempMenu])
+            swal("Item updated success", "Item has been updated successfully", "success")
+            return res2?.ok
+        } catch (error) {
+            console.log(error)
+            swal("Update failed", "Please try again later", "error")
+            setSavingMenu(false)
+            return false
+        }
+    }
+
+
+    const deleteItem = async (cIndex, iIndex, itemInfo) => {
+        setSavingMenu(true)
+        try {
+            let payload = {
+                
+                "type": "deleteItem",
+                "data": {
+                    "id": restaurantId,
+                    "cIndex": cIndex,
+                    "iIndex": iIndex,
+                    
+                }
+        }
+            // let res = await WorkerClient.put('/business/updateMenu', payload)
+            // let res = {status: 200}
+            let res2 = await WorkerClient.put('business/updateMenu',payload)
+            let tempMenu = [...menu]
+            delete tempMenu[cIndex]['items'][iIndex]
+            tempMenu[cIndex]['items'] = tempMenu[cIndex]['items']?.filter(item => item !== null)
+            setMenu([...tempMenu])
+            secureLocalStorage.setItem('menu',JSON.stringify(tempMenu))
+            setSavingMenu(false)
+            setMenuUpdated(false)
+            setSelectedItem(null)
+            setInitialMenu([...tempMenu])
             swal("Item updated success", "Item has been updated successfully", "success")
             return res2?.ok
         } catch (error) {
@@ -231,6 +268,7 @@ export default function useMenuApi() {
         getMenu,
         updateMenu,
         updateItem,
+        deleteItem,
         addItem
     }
 

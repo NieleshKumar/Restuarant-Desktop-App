@@ -22,7 +22,6 @@ const gstSlabs = [0, 5, 12, 18, 28]
 
 function EditMenu() {
     const [state, dispatch] = useReducer(reducer, false);
-    const [selectedItem, setSelectedItem] = useState(null);
     const [itemInfo, setItemInfo] = useState(null)
     const [addItem, setAddItem] = useState(false)
     const {
@@ -31,7 +30,9 @@ function EditMenu() {
         setEditedCatgeory,
         setShowCategoryDialog,
         handleUpdateCategories,
-        handleDeleteCategory
+        handleDeleteCategory,
+        selectedItem,
+        setSelectedItem
     } = useMenuContext()
     const cookingTimes = Array(6).fill(0).map((_, i) => (i + 1) * 5);
     const {

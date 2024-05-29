@@ -18,7 +18,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
     const [data, setData] = useState(
         cIndex !== null && iIndex !== null ? menu?.[cIndex]?.['items']?.[iIndex]?.itemData : baseItemData
     )
-    const { addItem, updateItem } = useMenuApi()
+    const { addItem, updateItem, deleteItem } = useMenuApi()
     const [showTimeDialog, setShowTimeDialog] = useState(false)
     const refRBSheet = useRef();
     const [imageQuality, setImageQuality] = useState(10)
@@ -39,6 +39,25 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
         index: null
     })
     const updateMenuItem = itemId ? updateItem : addItem
+
+
+    const handleDelete = () => {
+        swal({
+            title: "Are you sure?",
+            text:
+                `${data?.name} will be permanetly deleted!!`,
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+        }).then((willDelete) => {
+            if (willDelete) {
+                // setSelectedItem(null)
+                // setItemUpdated(false)
+                // setAddItem(true)
+                deleteItem(cIndex, iIndex)
+            }
+        })
+    }
 
     const handleSubmit = () => {
         const dataValid = validateItemData(data)
@@ -202,6 +221,12 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
             <div className='justify-content-between d-flex m-2'>
                 <h4 className="cate-title m-3">Category Items Details</h4>
 
+                {itemId ?  <Button className="me-2 mb-2 align-self-end" variant="danger" disabled={saving} onClick={handleDelete}>
+                    <span className="btn-icon-start text-danger">
+                        <i className="fa fa-window-close color-danger" />
+                    </span>
+                    {saving ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>  : "Delete"}
+                </Button> : null}
                 <Button className="me-2 mb-2 align-self-end" variant="info" disabled={!itemUpdated || saving} onClick={handleSubmit}>
                     <span className="btn-icon-start text-info">
                         <i className="fa fa-save color-save" />
@@ -209,12 +234,6 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                     {saving ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>  : "Save"}
                 </Button>
 
-                {/* <Button className="me-2 mb-2 align-self-end" variant="danger" onClick={() => dispatch({ type: 'addMenu' })}>
-                    <span className="btn-icon-start text-danger">
-                        <i className="fa fa-window-close color-danger" />
-                    </span>
-                    Close
-                </Button> */}
             </div>
             <div className='card-body'>
                 <div className='d-flex justify-content-between align-items-center'>
