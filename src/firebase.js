@@ -1,6 +1,7 @@
-import { initializeApp } from '@firebase/app';
-import { getMessaging, getToken, onMessage } from '@firebase/messaging';
+import { initializeApp } from 'firebase/app';
+import { getMessaging, getToken} from 'firebase/messaging';
 
+// Replace this firebaseConfig object with the congurations for the project you created on your firebase console. 
 const firebaseConfig = {
   apiKey: "AIzaSyDMEAz5epAALnxKUeVZ48UrMtJyXi9QKgI",
   authDomain: "fudeaze-restaurant-web.firebaseapp.com",
@@ -9,28 +10,50 @@ const firebaseConfig = {
   messagingSenderId: "823253299876",
   appId: "1:823253299876:web:eaf6c96a3f88b108506c31"
 };
-const firebaseApp = initializeApp(firebaseConfig);
-const messaging = getMessaging(firebaseApp);
-const setupNotifications = async () => {
-  try {
-    // Request permission for notifications
-    const permission = await Notification.requestPermission();
-    
-    if (permission === 'granted') {
-      console.log('Notification permission granted.');
-      // Get the FCM token
-      const token = await getToken(messaging);
-      console.log('FCM Token:', token);
+
+initializeApp(firebaseConfig);
+
+const messaging = getMessaging();
+
+const vapidKey = "BPNUbYV44pKm1_vJKiCWEh1Sn29sCtBQRMZmLtTj2lfGC_mhuurebZmUWT-vx_bJl1ye3gkQ-ULx2bCSy2dqyHw"
+export function reequestToken() {
+  
+  getToken(messaging, { vapidKey }).then((currentToken) => {
+    if (currentToken) {
+      console.log({currentToken})
+      // Send the token to your server and update the UI if necessary
+      // ...
     } else {
-      console.log('Notification permission denied.');
+      // Show permission request UI
+      console.log('No registration token available. Request permission to generate one.');
+      // ...
     }
-    // Handle foreground notifications
-    onMessage(messaging, (payload) => {
-      console.log('Foreground Message:', payload);
-      // Handle the notification or update your UI
-    });
-  } catch (error) {
-    console.error('Error setting up notifications:', error);
-  }
-};
-export { messaging, setupNotifications };
+  }).catch((err) => {
+    console.log('An error occurred while retrieving token. ', err);
+    // ...
+  });
+}
+
+export function requestNotifPermission() {
+  Notification.requestPermission().then(permission => {
+    if(permission === 'granted'){
+      console.log("permission granted")
+      return getToken(messaging, {
+        vapidKey
+      }).then(currentToken => {
+        if(currentToken){
+          console.log({currentToken})
+        }else{
+          console.log('no token')
+        }
+      }).catch(err => {
+        console.log('token error :',err)
+      })
+    }else{
+      console.log('Permission not granted')
+    }
+  })
+  
+}
+
+

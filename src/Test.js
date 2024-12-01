@@ -1,14 +1,16 @@
 import React, { useEffect } from 'react'
-import { requestNotifPermission } from './firebase'
+import { generateToken } from './pushNotifications/firebase'
 
 export default function Test() {
 
-    useEffect(() => {
-        requestNotifPermission()
-    },[])
 
+  // useEffect(() => {
+  //   generateToken()
+  // },[])
 
   return (
-    <div>Test</div>
+    <div>
+    <button onClick={() => generateToken()} >allow notif</button>
+    Test</div>
   )
 }
