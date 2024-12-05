@@ -110,50 +110,159 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
         handleChange('variant')(tempVariant)
     }
 
-    const handleIngredient = (index, value, key) => {
-        let tempIngredient = [...data?.ingredient?.ingredients]
+    const handleIngredient = (groupIndex, index, value, key) => {
+        let tempIngredient = [...data?.ingredientGroups?.[groupIndex]?.ingredients]
         tempIngredient[index] = {
             ...tempIngredient[index],
             [key]: value
         }
-        let updatedIngredientData = {
-            ...data?.ingredient,
-            ingredients: tempIngredient
-        }
-        handleChange('ingredient')(updatedIngredientData)
-    }
-    const addIngredient = () => {
-        const tempIngredient = {
-            name: '',
-            price: '',
-        }
-        if (data?.ingredient) {
-            handleChange('ingredient')({ingredients:[...data?.ingredient?.ingredients, tempIngredient]})
-        } else {
-            handleChange('ingredient')({ingredients:[tempIngredient]})
-
-        }
-
+        const updatedGroups = JSON.parse(JSON.stringify(data?.ingredientGroups || []))
+        updatedGroups[groupIndex].ingredients = tempIngredient
+        handleChange('ingredientGroups')(updatedGroups)
     }
 
-    const handleIngredientCount = key => value => {
-        let tempIngredients = data?.ingredient
-        tempIngredients = {
-            ...tempIngredients,
-            [key] : value
+    const handleCombo = (groupIndex, index, value, key) => {
+        let tempCombo = [...data?.combosGroups?.[groupIndex]?.combos]
+        tempCombo[index] = {
+            ...tempCombo[index],
+            [key]: value
         }
-        setData({...data, ingredient: tempIngredients})
+        const updatedGroups = JSON.parse(JSON.stringify(data?.combosGroups || []))
+        updatedGroups[groupIndex].combos = tempCombo
+        handleChange('combosGroups')(updatedGroups)
     }
 
-    const deleteIngrdient = (index) => {
-        if (data?.ingredient?.ingredients?.length) {
-            handleChange('ingredient')({
+    const addIngredient = (groupIndex) => {
+        // Deep copy of the ingredientGroups array to avoid mutating the original data
+        const updatedGroups = JSON.parse(JSON.stringify(data?.ingredientGroups || []));
+        let ingredient = {
+            name: "",
+            price: ""
+        }
 
-                ingredients: data?.ingredient?.ingredients?.filter((_, i) => i !== index)
-            }
-            )
+        if (!updatedGroups[groupIndex]?.ingredients) {
+            return false
+        }
+
+        // Append a new ingredient while keeping other properties intact
+        updatedGroups[groupIndex] = {
+            ...updatedGroups[groupIndex],
+            ingredients: [
+                ...(updatedGroups[groupIndex].ingredients || []),
+                ingredient,
+            ],
+        };
+
+        // Trigger the change handler with the updated data
+        handleChange('ingredientGroups')(updatedGroups);
+    };
+
+    const addCombo = (groupIndex) => {
+        // Deep copy of the combosGroups array to avoid mutating the original data
+        const updatedGroups = JSON.parse(JSON.stringify(data?.combosGroups || []));
+        let combo = {
+            option: "",
+            price: ""
+        }
+
+        if (!updatedGroups[groupIndex]?.combos) {
+            return false
+        }
+
+        // Append a new ingredient while keeping other properties intact
+        updatedGroups[groupIndex] = {
+            ...updatedGroups[groupIndex],
+            combos: [
+                ...(updatedGroups[groupIndex].combos || []),
+                combo,
+            ],
+        };
+        // Trigger the change handler with the updated data
+        handleChange('combosGroups')(updatedGroups);
+    };
+
+    const addIngredientGroup = () => {
+        const updatedGroups = data?.ingredientGroups ? [...data?.ingredientGroups] : []
+
+        // Append a new ingredient group
+        updatedGroups.push({
+            title: `Ingredients set - ${updatedGroups.length + 1}`,
+            min: 1,
+            max: 5,
+            ingredients: [],
+        });
+        handleChange('ingredientGroups')(updatedGroups)
+    }
+
+    const addCombosGroup = () => {
+        const updatedGroups = data?.combosGroups ? [...data?.combosGroups] : []
+
+        // Append a new combo group
+        updatedGroups.push({ combos: [] });
+        handleChange('combosGroups')(updatedGroups)
+    }
+
+    const handleIngredientCount = key => (value, groupIndex) => {
+        let tempIngredient = [...data?.ingredientGroups]
+        tempIngredient[groupIndex] = {
+            ...tempIngredient[groupIndex],
+            [key]: value
+        }
+        let updatedGroups = JSON.parse(JSON.stringify(data?.ingredientGroups || []))
+        updatedGroups = tempIngredient
+        handleChange('ingredientGroups')(updatedGroups)
+    }
+
+    const handleIngredientChange = ({
+        groupIndex = 0,
+        value
+    }) => {
+        console.log("value", value, groupIndex)
+        let tempGroups = data?.ingredientGroups?.length ? [...data?.ingredientGroups] : []
+        console.log("tempGroups", tempGroups, data?.ingredientGroups)
+        tempGroups[groupIndex] = value
+        console.log("after tempGroups", tempGroups)
+        handleChange('ingredientGroups')(tempGroups)
+    }
+
+    const deleteIngredientGroup = (index) => {
+        let tempGroups = [...data?.ingredientGroups]
+        tempGroups = tempGroups?.filter((_, idx) => idx !== index)
+        handleChange('ingredientGroups')(tempGroups)
+    }
+
+    const deleteIngrdient = (groupIndex, ingredientIndex) => {
+        if (data?.ingredientGroups?.[groupIndex]?.ingredients) {
+            const updatedData = data
+            updatedData?.ingredientGroups?.[groupIndex]?.ingredients?.splice(ingredientIndex, 1)
+            handleChange('ingredientGroups')(updatedData?.ingredientGroups)
         }
     }
+
+    const deleteCombos = (groupIndex, comboIndex) => {
+        if (data?.combosGroups?.[groupIndex]?.combos) {
+            const updatedData = data
+            updatedData?.combosGroups?.[groupIndex]?.combos?.splice(comboIndex, 1)
+            handleChange('CombosGroups')(updatedData?.combosGroups)
+        }
+    }
+
+    const deleteIngrdientGroup = (groupIndex) => {
+        if (data?.ingredientGroups?.[groupIndex]) {
+            const updatedData = data
+            updatedData?.ingredientGroups?.splice(groupIndex, 1)
+            handleChange('ingredientGroups')(updatedData?.ingredientGroups)
+        }
+    }
+
+    const deleteCombosGroups = (groupIndex) => {
+        if (data?.combosGroups?.[groupIndex]) {
+            const updatedData = data
+            updatedData?.combosGroups?.splice(groupIndex, 1)
+            handleChange('CombosGroups')(updatedData?.combosGroups)
+        }
+    }
+
     return (
         <div className="card">
             <div className='justify-content-between d-flex m-2'>
@@ -407,11 +516,11 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                     Add Variations
                 </Button>
                 <hr />
-                <h5 className="modal-title mb-2" id="exampleModalLabel" >Ingredients</h5>
-                {data?.ingredient?.ingredients?.length
-                    ?
-                    <>
-                        <label className="form-check-label">
+                <h5 className="modal-title mb-2" id="exampleModalLabel" >Custom Ingredients Group</h5>
+                {data?.ingredientGroups?.length
+                    ? data?.ingredientGroups?.map(({ ingredients, min, max }, idx) => {
+                        return <>
+                            {/* <label className="form-check-label">
                             <input
                                 type="checkbox"
                                 className="form-check-input me-3 align-self-center"
@@ -422,51 +531,113 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                                 onChange={() => handleChange('ingredientsMandatory')(!data?.ingredientsMandatory)}
                             />
                             Ingredient selection mandatory
-                        </label>
-                        <div className='d-flex'>
-
-                        <div className="col-xl-2 me-4">
-                            <label >Min. ingredients</label>
-                            <input type="number" className="form-control" id="exampleInputnumber" value={data?.ingredient?.min ?? ""} onChange={(e) => handleIngredientCount('min')(e.target.value)} />
-                        </div>
-                        <div className="col-xl-2">
-                            <label >Max. ingredients</label>
-                            <input type="number" className="form-control" id="exampleInputnumber" value={data?.ingredient?.max ?? ""} onChange={(e) => handleIngredientCount('max')(e.target.value)} />
-                        </div>
-                        </div>
-                    </>
-                    : null}
-
-                {
-                    data?.ingredient?.ingredients?.map((ingredient, idx) => {
-                        return (
-                            <div className='d-flex justify-content-between' key={`vairnat -${idx}`}>
-                                <div className="col-xl-7">
-                                    <label >Variant Title</label>
-                                    <input type="text" className="form-control" id="exampleInputText" value={ingredient?.name} placeholder="" onChange={(e) => handleIngredient(idx, e.target.value, 'name')} />
+                        </label> */}
+                            <div className='d-flex text-center' style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+                                <h5 style={{ marginBottom: '0px' }}>{`Ingredients set - ${idx + 1}`}</h5>
+                                <Button className="me-1" variant="danger" onClick={() => deleteIngrdientGroup(idx)}>
+                                    <i className="fa fa-trash color-danger" />
+                                </Button>
+                            </div>
+                            {ingredients?.length ? ingredients?.map((ingredient, index) => {
+                                return (
+                                    <div style={{ border: '1px solid darkgrey', padding: '10px', marginTop: '10px' }}>
+                                        <h5>{`Ingredient - ${index + 1}`}</h5>
+                                        <div className='d-flex justify-content-between' key={`vairnat -${index}`}>
+                                            <div className="col-xl-7">
+                                                <label >Variant Title</label>
+                                                <input type="text" className="form-control" id="exampleInputText" value={ingredient?.name} placeholder="" onChange={(e) => handleIngredient(idx, index, e.target.value, 'name')} />
+                                            </div>
+                                            <div className="col-xl-2">
+                                                <label >Item price</label>
+                                                <input type="number" className="form-control" id="exampleInputnumber" value={ingredient?.price} onChange={(e) => handleIngredient(idx, index, e.target.value, 'price')} />
+                                            </div>
+                                            <div className="col-xl-2">
+                                                <Button className="me-1" variant="danger" onClick={() => deleteIngrdient(idx, index)} style={{ marginTop: '1.8rem' }}>
+                                                    {/* <span className="btn-icon-start text-danger"> */}
+                                                    <i className="fa fa-trash color-danger" />
+                                                    {/* </span> */}
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )
+                            }) : null}
+                            <Button className=" mt-4 me-2 mb-2 align-self-end" variant="link" onClick={() => addIngredient(idx || 0)}>
+                                <span className="btn-icon-start text-info">
+                                    <i className="fa fa-plus color-info" />
+                                </span>
+                                Add Ingredients
+                            </Button>
+                            <div className='d-flex'>
+                                <div className="col-xl-4 me-4">
+                                    <label >Min. ingredients</label>
+                                    <input type="number" className="form-control" id="exampleInputnumber" value={min ?? ""} onChange={(e) => handleIngredientCount('min')(e.target.value, idx)} />
                                 </div>
-                                <div className="col-xl-2">
-                                    <label >Item price</label>
-                                    <input type="number" className="form-control" id="exampleInputnumber" value={ingredient?.price} onChange={(e) => handleIngredient(idx, e.target.value, 'price')} />
-                                </div>
-                                <div className="col-xl-2">
-                                    <Button className="me-1" variant="danger" onClick={() => deleteIngrdient(idx)} style={{ marginTop: '1.8rem' }}>
-                                        {/* <span className="btn-icon-start text-danger"> */}
-                                        <i className="fa fa-trash color-danger" />
-                                        {/* </span> */}
-                                    </Button>
+                                <div className="col-xl-4">
+                                    <label >Max. ingredients</label>
+                                    <input type="number" className="form-control" id="exampleInputnumber" value={max ?? ""} onChange={(e) => handleIngredientCount('max')(e.target.value, idx)} />
                                 </div>
                             </div>
-                        )
-                    })
-                }
+                        </>
+                    }) : null}
 
-                <Button className=" mt-4 me-2 mb-2 align-self-end" variant="info" onClick={addIngredient}>
+                <Button className=" mt-4 me-2 mb-2 align-self-end" variant="info" onClick={addIngredientGroup}>
                     <span className="btn-icon-start text-info">
                         <i className="fa fa-plus color-info" />
                     </span>
-                    Add Ingredients
+                    Add Ingredients Group
                 </Button>
+                <hr />
+                <h5 className="modal-title mb-2" id="exampleModalLabel" >Custom Combos Group</h5>
+                {data?.combosGroups?.length
+                    ? data?.combosGroups?.map(({ combos }, idx) => {
+                        return <>
+                            <div className='d-flex text-center' style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+                                <h5 style={{ marginBottom: '0px' }}>{`Combos option set - ${idx + 1}`}</h5>
+                                <Button className="me-1" variant="danger" onClick={() => deleteCombosGroups(idx)}>
+                                    <i className="fa fa-trash color-danger" />
+                                </Button>
+                            </div>
+                            {combos?.length ? combos?.map((combo, index) => {
+                                return (
+                                    <div style={{ border: '1px solid darkgrey', padding: '10px', marginTop: '10px' }}>
+                                        <h5>{`Combo Option - ${index + 1}`}</h5>
+                                        <div className='d-flex justify-content-between' key={`vairnat -${index}`}>
+                                            <div className="col-xl-7">
+                                                <label >Combo option name</label>
+                                                <input type="text" className="form-control" id="exampleInputText" value={combo?.option} placeholder="" onChange={(e) => handleCombo(idx, index, e.target.value, 'option')} />
+                                            </div>
+                                            <div className="col-xl-2">
+                                                <label >Additional price</label>
+                                                <input type="number" className="form-control" id="exampleInputnumber" value={combo?.price} onChange={(e) => handleCombo(idx, index, e.target.value, 'price')} />
+                                            </div>
+                                            <div className="col-xl-2">
+                                                <Button className="me-1" variant="danger" onClick={() => deleteCombos(idx, index)} style={{ marginTop: '1.8rem' }}>
+                                                    {/* <span className="btn-icon-start text-danger"> */}
+                                                    <i className="fa fa-trash color-danger" />
+                                                    {/* </span> */}
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )
+                            }) : null}
+                            <Button className="d-block mt-4 me-2 mb-2 align-self-end" variant="link" onClick={() => addCombo(idx || 0)}>
+                                <span className="btn-icon-start text-info">
+                                    <i className="fa fa-plus color-info" />
+                                </span>
+                                Add Combos Option
+                            </Button>
+                        </>
+                    }) : null}
+
+                <Button className=" mt-4 me-2 mb-2 align-self-end" variant="info" onClick={addCombosGroup}>
+                    <span className="btn-icon-start text-info">
+                        <i className="fa fa-plus color-info" />
+                    </span>
+                    Add Combos Group
+                </Button>
+
             </div>
             <div className="modal-footer">
                 <button type="button" className="btn btn-secondary" onClick={() => dispatch({ type: 'addMenu' })}>Close</button>
