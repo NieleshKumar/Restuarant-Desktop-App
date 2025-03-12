@@ -1,0 +1,150 @@
+{
+    "_id": {
+      "$oid": "67d025b5bfb86c87aadf4bf3"
+    },
+    "orderId": 1741694389950,
+    "restaurant": {
+      "_id": {
+        "$oid": "65b94392dc604afdbe31b238"
+      },
+      "username": "rest0",
+      "restaurantName": "Khaleel Samosa",
+      "rating": "New",
+      "tags": "Street Food",
+      "price": "250 for one",
+      "address": "23-4-16, Sri Krishna Nagar, Vaikuntapuram Arch, M R Pally, Chennayyagunta, Vidyut Nagar, Tirupati",
+      "latitude": 13.621668971749834,
+      "longitude": 79.40475114818216,
+      "phoneNumber": "6095676436",
+      "isAvailable": true,
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          79.40475114818216,
+          13.621668971749834
+        ]
+      },
+      "fcmToken": "dG7MdJTDTk6JAkYGmbVEQc:APA91bEsEhku4Jf84Ae9M6p6plfD-ZfQ2yu5FkEFAu1O_ADb7ezRQRWUjWZbVWFpmRl4tUbBPBAd715mQ54V4RP6dx_Np8bZX6NbhiNw4Rk7zobPYtk3fzg",
+      "deviceType": "mobile"
+    },
+    "deliveryAddress": {
+      "deliveryAddress": "aqs\nqs\n",
+      "label": "ggg",
+      "location": {
+        "lat": 13.63179141359849,
+        "lon": 79.4167710095644
+      },
+      "contactNumber": "7095676436"
+    },
+    "items": [
+      {
+        "id": "1ot427QgFA",
+        "itemData": {
+          "name": "Kaju Rice",
+          "itemId": "1ot427QgFA",
+          "price": 149,
+          "desc": "",
+          "vegNonVeg": "veg",
+          "tags": [
+            "veg",
+            "services",
+            "delivery-enabled"
+          ],
+          "rating": null
+        },
+        "available": true,
+        "qty": 2,
+        "addOns": null,
+        "price": 149
+      }
+    ],
+    "user": {
+      "_id": "667b1421770b10fa971be724",
+      "email": "kk@gmail.com",
+      "name": "Vamsi Kiran",
+      "phone": "6095676436",
+      "contactNumber": "7095676436"
+    },
+    "paymentMethod": "UPI",
+    "orderAmount": 353,
+    "orderStatus": "PENDING",
+    "status": "PENDING",
+    "tipping": 20,
+    "taxationAmount": null,
+    "paymentStatus": false,
+    "reason": null,
+    "isActive": true,
+    "createdAt": "Tue Mar 11 2025",
+    "orderDate": "Tue Mar 11 2025",
+    "deliveryCharges": 25,
+    "isPickedUp": false,
+    "preparationTime": null,
+    "acceptedAt": "",
+    "isRinged": false,
+    "rider": {
+      "_id": "null",
+      "name": "",
+      "username": "",
+      "available": false
+    },
+    "restaurantId": {
+      "_id": "65b94392dc604afdbe31b238",
+      "restaurantName": "Khaleels Samosa",
+      "rating": "New",
+      "tags": "Street Food",
+      "price": "250 for one",
+      "address": "23-4-16, Sri Krishna Nagar, Vaikuntapuram Arch, M R Pally, Chennayyagunta, Vidyut Nagar, Tirupati",
+      "menuVersion": 1,
+      "phoneNumber": "+919885878773",
+      "isAvailable": true,
+      "rushHour": false,
+      "distance": 1720.6655076699594,
+      "promo": [],
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          79.40475114818216,
+          13.621668971749834
+        ]
+      }
+    },
+    "userId": "667b1421770b10fa971be724",
+    "riderId": "",
+    "restId": "65b94392dc604afdbe31b238",
+    "cookingInstructions": "",
+    "drivingInstructions": "",
+    "userFcm": "eqcm8f1wQkWLWkTNtf1fuE:APA91bFzmW9Lv84nbFnsKepzgyLHRWcp-ytewY3HorajSzMQ-kZ8bPPjf7yD0usCPBFyKndYPp5B16LlXuJLuavFWuKWYFkGmZzFjDOeOvgPA-_OxSlovm0",
+    "billBreakDown": {
+      "gst": {
+        "CGST": 0,
+        "SGST": 0
+      },
+      "orderAmount": 353,
+      "deliveryCharges": 25,
+      "tipping": 20,
+      "foodTotal": 298,
+      "restaurantTotal": 298,
+      "appliedDiscount": 0,
+      "orderManagementCost": 10,
+      "totalPrice": 298,
+      "tip": 20,
+      "deliveryContribution": 0,
+      "duration": 0,
+      "walletCash": 0,
+      "finalBillAmount": 353,
+      "distance": 2,
+      "riderAllowance": 0,
+      "riderShare": 45,
+      "restaurantShare": 298,
+      "paidByUser": 353,
+      "additionalRiderShare": 0
+    },
+    "riderUnavailable": true,
+    "otp": 9930,
+    "restFcm": "dG7MdJTDTk6JAkYGmbVEQc:APA91bEsEhku4Jf84Ae9M6p6plfD-ZfQ2yu5FkEFAu1O_ADb7ezRQRWUjWZbVWFpmRl4tUbBPBAd715mQ54V4RP6dx_Np8bZX6NbhiNw4Rk7zobPYtk3fzg",
+    "isPaid": true,
+    "isPending": true,
+    "checksum": "",
+    "invalidTxn": false,
+    "paymentInfo": {}
+  }

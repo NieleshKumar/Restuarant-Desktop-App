@@ -23,6 +23,8 @@ const Provider = props => {
     const [showCategoryDialog,setShowCategoryDialog] = useState(false)
     const [needToUpdateMenu, setNeedToUpdateMenu] = useState(false)
     const [editedCatgeory, setEditedCatgeory] = useState({cIndex: null, type: 'add', value:''})
+    const [menuError, setMenuError] = useState(false)
+    const [menuLoading, setMenuLoading] = useState(false)
     const fuse =  new Fuse(
       intialiseSearchData(menu ?? []),
       fuseOptions) 
@@ -119,7 +121,11 @@ const Provider = props => {
             initialMenu,
             setInitialMenu,
             selectedItem,
-            setSelectedItem
+            setSelectedItem,
+            menuError,
+            setMenuError,
+            menuLoading,
+            setMenuLoading
           }}
           >
             {props.children}

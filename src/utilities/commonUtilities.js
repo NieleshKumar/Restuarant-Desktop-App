@@ -1,6 +1,6 @@
 import moment, { duration } from 'moment'
 import { MAX_TIME } from './enums'
-import { BASE_URL, GET_CHAT_URL, availableDiscountOptions, availableDiscounts, availableMinimumPrice, discountDurations, offerError } from './constants'
+import { BASE_URL, GET_CHAT_URL, IMAGES_URL_BASE, MENU_URL_BASE, availableDiscountOptions, availableDiscounts, availableMinimumPrice, baseItemData, discountDurations, offerError } from './constants'
 // import messaging from '@react-native-firebase/messaging'
 import axios from 'axios'
 import swal from 'sweetalert'

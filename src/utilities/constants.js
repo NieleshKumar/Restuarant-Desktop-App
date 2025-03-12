@@ -6,8 +6,8 @@ export const outOfStockOptions = [
     "Turn on tomorrow",
     "I will turn on myself"
 ]
-export const BASE_URL = "http://65.0.71.199/"
-// export const BASE_URL = "http://localhost:3000/"
+// export const BASE_URL = "http://65.0.71.199/"
+export const BASE_URL = "http://localhost:3000/"
 export const WORKER_URL = "https://updatemenu.p-vams-kiran.workers.dev/"
 // export const WORKER_URL = "http://localhost:8787/"
 export const GET_CHAT_URL = "https://pub-5cde4534d2f7408caf448dff3ea19539.r2.dev/"
@@ -170,11 +170,11 @@ export const rushHourPromo =
         icon: "fire",
         color: 'red'
     }
-    
-
-export const MENU_URL =  "https://pub-ebf0c51b48d248e1a8c205d1b9b1c39c.r2.dev/65b94392dc604afdbe31b238/menu.json"
-export const IMAGES_URL =  "https://pub-ebf0c51b48d248e1a8c205d1b9b1c39c.r2.dev/65b94392dc604afdbe31b238/images.json"
-// const fakeMenuURL = "https://pub-d9824667471e4dcc8fcc28f8c96f57a8.r2.dev/sampleMenu2.json"
+    export const MENU_URL =  "https://pub-ebf0c51b48d248e1a8c205d1b9b1c39c.r2.dev/65b94392dc604afdbe31b238/menu.json"
+    export const IMAGES_URL =  "https://pub-ebf0c51b48d248e1a8c205d1b9b1c39c.r2.dev/65b94392dc604afdbe31b238/images.json"
+    export const MENU_URL_BASE =  "https://pub-ebf0c51b48d248e1a8c205d1b9b1c39c.r2.dev"
+    export const IMAGES_URL_BASE =  "https://pub-ebf0c51b48d248e1a8c205d1b9b1c39c.r2.dev"
+    export const TRANSACTIONS_URL_BASE =  "https://pub-ebf0c51b48d248e1a8c205d1b9b1c39c.r2.dev"
 
 // delete below
 export const dummyNotification = {"sentTime":1700559994250,"data":{"restaurantId":"655b545aecea0115a302b474","orderStatus":"PENDING","paymentStatus":"false","riderId":"","orderAmount":"0","insertedId":"655c7c7a690cf5a6c6123d98","createdAt":"Tue Nov 21 2023","items":"[{\"itemData\":{\"Category\":0,\"ingredient\":[{\"price\":\"3.00\",\"name\":\"at\"}],\"Serving Info\":6,\"foodType\":0,\"timeSlot\":[{\"from\":\"2023-09-04T18:28:05.691Z\",\"to\":\"2023-09-26T07:42:39.673Z\"}],\"Preparation time\":7,\"variantIndex\":0,\"price\":\"109.00\",\"qty\":2,\"name\":\"Refined Frozen Car\",\"variant\":[{\"price\":\"37.00\",\"name\":\"fugit\"},{\"price\":\"29.00\",\"name\":\"autem\"}],\"variantPrice\":37,\"availabeAllDay\":false},\"cIndex\":0,\"id\":\"7a459ef2-a5a4-4f88-999f-b22830ef0492\",\"iIndex\":0},{\"itemData\":{\"Category\":0,\"ingredient\":[{\"price\":\"31.00\",\"name\":\"deserunt\"}],\"Serving Info\":9,\"foodType\":2,\"timeSlot\":[{\"from\":\"2023-09-07T00:46:52.537Z\",\"to\":\"2023-09-15T20:29:31.517Z\"}],\"Preparation time\":8,\"variantIndex\":0,\"price\":\"177.00\",\"qty\":2,\"name\":\"Licensed Frozen Mouse\",\"variant\":[{\"price\":\"4.00\",\"name\":\"illum\"},{\"price\":\"30.00\",\"name\":\"porro\"}],\"variantPrice\":4,\"availabeAllDay\":false},\"cIndex\":0,\"id\":\"9c99249a-1885-4edd-9813-c5de8c9ff998\",\"iIndex\":1}]","paymentMethod":"UPI","isActive":"true","userId":"65588222aceb342492a6219f","restaurant":"{\"address\":\"aaa\",\"name\":\"ranodm restaurant\",\"location\":[13,13],\"_id\":\"655b545aecea0115a302b474\"}","status":"Active","isPickedUp":"false","acceptedAt":"","deliveryAddress":"{\"deliveryAddress\":\"ada\\nasdsad\\n\",\"location\":{\"lon\":13.5,\"lat\":13.5},\"label\":\"jjnj\"}","rider":"{\"name\":\"\",\"available\":false,\"_id\":\"null\",\"username\":\"\"}","isRinged":"false","tipping":"20","orderDate":"Tue Nov 21 2023","user":"{\"phone\":\"7095676436\",\"_id\":\"65588222aceb342492a6219f\",\"email\":\"vpvamsi@gmail.com\"}","orderId":"1700559994164","deliveryCharges":"25"},"messageId":"0:1700559994280898%92bc7175f9fd7ecd","ttl":2419200,"from":"600069724003"}
