@@ -4,6 +4,7 @@ import { Restaurant } from '../../../../context'
 import { rupeeSymbol } from '../../../../utilities/constants'
 import { Link } from 'react-router-dom'
 import useAcceptOrder from '../../../../api/useAcceptOrder'
+import { spaces } from '../../../../utilities/commonUtilities'
 
 export default function IncomingOrderModal() {
 
@@ -71,12 +72,12 @@ export default function IncomingOrderModal() {
                                             <hr />
 
                                             <div className="d-flex align-items-center justify-content-between mb-2">
-                                                <span>Delivery Time </span>
-                                                <h6 className="mb-0">10 Min</h6>
+                                                <span>Customer name </span>
+                                                <h6 className="mb-0">{selectedOrder?.user?.name  ?? "N/A"}</h6>
                                             </div>
                                             <div className="d-flex align-items-center justify-content-between">
-                                                <span>Distance</span>
-                                                <h6 className="mb-0">2.5 Km</h6>
+                                                <span>Contact number</span>
+                                                <h6 className="mb-0">{selectedOrder?.user?.contactNumber ?? "N/A"}</h6>
                                             </div>
                                             <hr />
                                             <div className=" align-items-center justify-content-between">
@@ -90,11 +91,11 @@ export default function IncomingOrderModal() {
                                                     selectedOrder?.items?.map((item, idx) => {
                                                         return (
                                                             <div key={`selelorder${idx}`} className="d-flex align-items-center mb-2">
-                                                                <img className="me-2" src={selectedOrder?.image1} alt="" />
+                                                                {/* <img className="me-2" src={selectedOrder?.image1} alt="" /> */}
                                                                 <div className="order-items">
-                                                                    <h6 className="font-w500 text-nowrap mb-0"><Link to={"#"}>{item?.name}</Link></h6>
-                                                                    <p className="mb-0">x{item?.qty}</p>
+                                                                    <h6 className="font-w500 text-nowrap mb-0"><Link to={"#"}>{item?.itemData?.name}{spaces(5)}</Link></h6>
                                                                 </div>
+                                                                    <h6 className="mb-0">x{item?.qty}</h6>
                                                                 <h6 className="text-primary mb-0 ms-auto">{rupeeSymbol}{item?.price} </h6>
                                                             </div>
                                                         )
@@ -104,7 +105,7 @@ export default function IncomingOrderModal() {
                                                 <hr />
                                                 <div className="d-flex align-items-center justify-content-between mb-4">
                                                     <h4 className="mb-0">Total</h4>
-                                                    <h4 className="mb-0 text-primary">${selectedOrder?.total}</h4>
+                                                    <h4 className="mb-0 text-primary">{rupeeSymbol}{selectedOrder?.billBreakDown?.restaurantShare}</h4>
                                                 </div>
                                                 <Link to={"#"} className={`btn btn-block btn-outline-${selectedOrder?.btnTheme}`}>{selectedOrder?.btnstatus}</Link>
                                             </div>

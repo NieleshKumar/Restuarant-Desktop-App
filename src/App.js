@@ -16,7 +16,7 @@ import Business from './context/business';
 import Offer from './context/offer';
 import SimpleCont from './context/simpleCont';
 import { useAuthContext } from './context/auth';
-import { reequestToken } from './firebase';
+import { generateToken, reequestToken } from './firebase';
 import OrderModals from './jsx/components/Dashboard/Restaurant/OrderModals';
 
 
@@ -60,6 +60,7 @@ function App(props) {
   
   useEffect(() => {
     // reequestToken()
+    // generateToken()
     if(userData){
       navigate('/orders');
     }

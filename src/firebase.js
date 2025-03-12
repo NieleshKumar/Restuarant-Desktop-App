@@ -7,20 +7,21 @@ import { getMessaging, getToken } from "firebase/messaging";
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyDMEAz5epAALnxKUeVZ48UrMtJyXi9QKgI",
-  authDomain: "fudeaze-restaurant-web.firebaseapp.com",
-  projectId: "fudeaze-restaurant-web",
-  storageBucket: "fudeaze-restaurant-web.appspot.com",
-  messagingSenderId: "823253299876",
-  appId: "1:823253299876:web:eaf6c96a3f88b108506c31"
+  apiKey: "AIzaSyCMhLU8f94mOnldIWB73OkLHCI59-4DRZM",
+  authDomain: "fudeaze-4f3ec.firebaseapp.com",
+  projectId: "fudeaze-4f3ec",
+  storageBucket: "fudeaze-4f3ec.firebasestorage.app",
+  messagingSenderId: "95471683918",
+  appId: "1:95471683918:web:99f3ba85e26676e4fef61f",
+  measurementId: "G-ZN4H094PEW"
 };
 
 
 // const vapidKey = "BL6ZTJSY14N4qwP5FCH_tzZSO1jMs-J6SPzwNAmPCcNYQxKFD7L1KWdaZ3X4N1TM3pKIuoO19kzjcE0EJbYLHcc"
-export const vapidKey = "BPNUbYV44pKm1_vJKiCWEh1Sn29sCtBQRMZmLtTj2lfGC_mhuurebZmUWT-vx_bJl1ye3gkQ-ULx2bCSy2dqyHw"
+export const vapidKey = "BLn0bqrXlh2vve9-e1wy5vfr-o-bkBmW_8hDmuA6Iwl24x2EQEWodIW6w20kC-Znd_RM1Cr_PGeUf-xkxoGK0H8"
 
 // Initialize Firebase
-const firebaseapp = initializeApp(firebaseConfig);
+const firebaseapp = initializeApp(firebaseConfig, 'fudeaze');
 export const messaging = getMessaging(firebaseapp);
 // const analytics = getAnalytics(messaging);
 
@@ -44,6 +45,7 @@ export function requestPermission() {
 export function generateToken() {
     
     getToken(messaging, { vapidKey }).then((currentToken) => {
+      // console.log(currentToken)
         if (currentToken) {
           // Send the token to your server and update the UI if necessary
           // ...
