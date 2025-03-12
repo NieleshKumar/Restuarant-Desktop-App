@@ -3,15 +3,21 @@ import React, { useContext, useEffect, useState } from "react"
 import { fuseOptions } from "../utilities/constants"
 // import { generateRandomCode, intialiseSearchData } from "../../utilities/commonUtilities"
 import secureLocalStorage from "react-secure-storage"
-import { generateRandomCode, intialiseSearchData } from "../utilities/commonUtilities"
+import { generateRandomCode, intialiseSearchData, isMenuEqual } from "../utilities/commonUtilities"
+import useApiClient from "../api/ApiClient"
+import { useAuthContext } from "./auth"
 // import { INITIAL_OFFER } from "../../utilities/constants"
 
 
 const Context = React.createContext({})
 const Provider = props => {
 
+  const { ApiClient, WorkerClient } = useApiClient()
     const [menu, setMenu] = useState(null)
+    const { logout, userData, setUserData } = useAuthContext()
     const [initialMenu, setInitialMenu] = useState(null)
+    const [menuLoading, setMenuLoading] = useState(false)
+    const [menuError, setMenuError] = useState(false)
     const [simpleMenu, setSimpleMenu] = useState(null)
     const [menuUpdated, setMenuUpdated] = useState(false)
     const [simpleView, setSimpleView] = useState(true)
@@ -21,7 +27,9 @@ const Provider = props => {
     const [itemUpdated, setItemUpdated] = useState(false)
     const [showCategoryDialog,setShowCategoryDialog] = useState(false)
     const [needToUpdateMenu, setNeedToUpdateMenu] = useState(false)
+    const [menuChanges, setMenuChanges] = useState({})
     const [editedCatgeory, setEditedCatgeory] = useState({cIndex: null, type: 'add', value:''})
+    let restaurantId = userData?.restaurantLogin?.restaurantId
     const fuse =  new Fuse(
       intialiseSearchData(menu ?? []),
       fuseOptions) 
@@ -36,14 +44,16 @@ const Provider = props => {
       menu?.forEach((categoryItem, index) => {
         let tempCategory = {
           id: index,
-          category: categoryItem?.name
+          category: categoryItem?.name,
+          available: categoryItem?.available
         }
         let tempItems = []
         categoryItem?.items?.forEach((item,iIndex) => {
           tempItems.push({
             id: item?.id, 
             name: item?.itemData?.name, 
-            price: item?.itemData?.price
+            price: item?.itemData?.price,
+            available: item?.available
           })
         })
         tempCategory = {...tempCategory, items: tempItems}
@@ -51,12 +61,30 @@ const Provider = props => {
       })
       setSimpleMenu(tempMenu)
       if(!initialMenu && menu){
-        setInitialMenu([...menu])
+        setInitialMenu(JSON.parse(JSON.stringify(tempMenu)))
       }
     },[menu])
 
+    const checkMenuUpdate = (item, noUpdate=false) => {
+      if(noUpdate){
+        setMenuChanges({})
+        setMenuUpdated(false)
+        return
+      }
+      
+      let tempMenuChanges = { ...menuChanges }
+      if (tempMenuChanges?.[item?.id] === undefined) {
+        tempMenuChanges[item?.id] = item?.available
+      } else {
+        delete tempMenuChanges?.[item?.id]
+      }
+      setMenuChanges(tempMenuChanges)
+      setMenuUpdated(Object.keys(tempMenuChanges)?.length)
+    }
+
     const handleUpdateCategories = async () => {
-      console.log('editedCatgeory?.cIndex',editedCatgeory?.cIndex)
+
+      setSavingMenu(true)
       let tempMenu = [...menu]
       if(editedCatgeory?.type === 'edit'){
         tempMenu[editedCatgeory?.cIndex]['name'] = editedCatgeory?.value
@@ -70,9 +98,21 @@ const Provider = props => {
 
         }]
       }
+
+
+      let res = await WorkerClient.post('/business/updateMenu', {
+        "type": "menu",
+        "data": {
+            "id": restaurantId,
+            menu: tempMenu
+        }
+    })
       setMenu([...tempMenu])
-      await secureLocalStorage.setItem('menu', JSON.stringify(tempMenu))
-      setNeedToUpdateMenu(true)
+      secureLocalStorage.setItem('menu', JSON.stringify(tempMenu))
+      setSavingMenu(false)
+      setInitialMenu(JSON.parse(JSON.stringify(tempMenu)))
+      checkMenuUpdate(null, true)
+      // setNeedToUpdateMenu(true)
       setShowCategoryDialog(false)
     }
 
@@ -81,8 +121,10 @@ const Provider = props => {
       tempMenu.splice(editedCatgeory?.cIndex,1)
       
       setMenu([...tempMenu])
-      await secureLocalStorage.setItem('menu', JSON.stringify(tempMenu))
-      setNeedToUpdateMenu(true)
+      secureLocalStorage.setItem('menu', JSON.stringify(tempMenu))
+      setMenuUpdated(!isMenuEqual(initialMenu,tempMenu))
+      setInitialMenu(JSON.parse(JSON.stringify(tempMenu)))
+      toast("Category added Successfully", 'success' )
       setShowCategoryDialog(false)
     }
 
@@ -113,7 +155,16 @@ const Provider = props => {
             handleUpdateCategories,
             handleDeleteCategory,
             needToUpdateMenu,
-            setNeedToUpdateMenu
+            setNeedToUpdateMenu,
+            menuLoading,
+            setMenuLoading,
+            initialMenu,
+            setInitialMenu,
+            menuChanges,
+            setMenuChanges,
+            checkMenuUpdate,
+            menuError, 
+            setMenuError
           }}
           >
             {props.children}

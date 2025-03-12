@@ -170,9 +170,11 @@ export const rushHourPromo =
         color: 'red'
     }
     
-
-export const MENU_URL =  "https://pub-ebf0c51b48d248e1a8c205d1b9b1c39c.r2.dev/65b94392dc604afdbe31b238/menu.json"
-export const IMAGES_URL =  "https://pub-ebf0c51b48d248e1a8c205d1b9b1c39c.r2.dev/65b94392dc604afdbe31b238/images.json"
+    export const MENU_URL =  "https://pub-ebf0c51b48d248e1a8c205d1b9b1c39c.r2.dev/65b94392dc604afdbe31b238/menu.json"
+    export const IMAGES_URL =  "https://pub-ebf0c51b48d248e1a8c205d1b9b1c39c.r2.dev/65b94392dc604afdbe31b238/images.json"
+    export const MENU_URL_BASE =  "https://pub-ebf0c51b48d248e1a8c205d1b9b1c39c.r2.dev"
+    export const IMAGES_URL_BASE =  "https://pub-ebf0c51b48d248e1a8c205d1b9b1c39c.r2.dev"
+    export const TRANSACTIONS_URL_BASE =  "https://pub-ebf0c51b48d248e1a8c205d1b9b1c39c.r2.dev"
 // const fakeMenuURL = "https://pub-d9824667471e4dcc8fcc28f8c96f57a8.r2.dev/sampleMenu2.json"
 
 // delete below

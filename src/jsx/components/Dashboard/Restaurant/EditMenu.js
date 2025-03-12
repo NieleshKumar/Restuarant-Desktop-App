@@ -29,12 +29,17 @@ function EditMenu() {
         setMenu,
         setMenuUpdated,
         menuUpdated,
-        savingMenu,
         setSavingMenu,
         needToUpdateMenu,
         setNeedToUpdateMenu,
         itemUpdated,
-        setItemUpdated
+        setItemUpdated,
+        editedCatgeory, 
+        setEditedCatgeory,
+        setShowCategoryDialog,
+        handleUpdateCategories,
+        handleDeleteCategory,
+        savingMenu
     } = useMenuContext()
     const { getMenu } = useMenuApi()
     const [currentItem, setCurrentitem] = useState(null)
@@ -72,9 +77,28 @@ function EditMenu() {
         }
     }
 
+    const add = editedCatgeory?.type === 'add'
+    const [value, setValue] = useState(editedCatgeory?.value) 
+
+    const handleChange = (text) => {
+        setEditedCatgeory({...editedCatgeory, value: text})
+        setValue(text)
+    }
+
+    const handleSave = () => {
+        if(savingMenu)return
+        handleUpdateCategories()
+        dispatch({ type: 'addCategory' })
+    }
+    const handleCancel = () => {
+        dispatch({ type: 'addCategory' })
+        setShowCategoryDialog(false)
+    }
+
+
     useEffect(() => {
         if (!menu) {
-            getMenu()
+            getMenu(!menu ? true :false)
         } 
     }, [])
 
@@ -117,7 +141,8 @@ function EditMenu() {
                             </div>
                             <div className="card-body" style={{maxHeight: '100vh', overflow: 'scroll'}}>
                                 <Accordion className={"accordion accordion-primary-solid"} defaultActiveKey="0">
-                                    {menu?.map((data, i) => (
+                                    {menu?.map((data, i) => {
+                                        return(
                                         <Accordion.Item key={`category-${i}`} eventKey={`${i}`} b>
                                             <Accordion.Header className={`accordion-header-primary`}
                                                 style={{
@@ -140,7 +165,8 @@ function EditMenu() {
                                                                 type="switch"
                                                                 id="custom-switch"
                                                                 label=""
-                                                                value={data?.avaiable}
+                                                                value={data?.available}
+                                                                checked={data?.available}
                                                                 onChange={() => updateCategoryAvailability(i)}
                                                                 style={{ cursor: 'pointer' }}
                                                             />
@@ -185,6 +211,7 @@ function EditMenu() {
                                                                         type="switch"
                                                                         id="custom-switch"
                                                                         label=""
+                                                                        checked={data?.available}
                                                                         style={{ cursor: 'pointer' }}
                                                                     />
                                                                 </h4>
@@ -195,7 +222,7 @@ function EditMenu() {
                                                 </div>
                                             </Accordion.Collapse>
                                         </Accordion.Item >
-                                    ))}
+                                    )})}
                                 </Accordion>
 
 
@@ -239,15 +266,15 @@ function EditMenu() {
                                 <h5 className="modal-title mb-2" id="exampleModalLabel" >Category title</h5>
 
                                 <div className="modal-inside">
-                                    <input type="text" className="form-control" id="exampleInputText" placeholder="" />
+                                    <input type="text" className="form-control" id="exampleInputText" placeholder="" value={value} onChange={(e) => handleChange(e.currentTarget.value)} />
                                 </div>
                             </form>
                         </div>
                     </div>
                 </div>
                 <div className="modal-footer">
-                    <button type="button" className="btn btn-secondary" onClick={() => dispatch({ type: 'addCategory' })}>Close</button>
-                    <button type="button" className="btn btn-primary" onClick={() => dispatch({ type: 'addCategory' })}>Add</button>
+                    <button type="button" className="btn btn-secondary" onClick={handleCancel}>Close</button>
+                    <button type="button" className="btn btn-primary" onClick={handleSave}>Add</button>
                 </div>
 
             </Modal>

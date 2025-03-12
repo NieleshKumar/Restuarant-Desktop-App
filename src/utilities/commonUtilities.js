@@ -1,10 +1,11 @@
 import moment, { duration } from 'moment'
 import { MAX_TIME } from './enums'
-import { BASE_URL, GET_CHAT_URL, availableDiscountOptions, availableDiscounts, availableMinimumPrice, discountDurations, offerError } from './constants'
+import { BASE_URL, GET_CHAT_URL, IMAGES_URL_BASE, MENU_URL_BASE, availableDiscountOptions, availableDiscounts, availableMinimumPrice, discountDurations, offerError } from './constants'
 // import messaging from '@react-native-firebase/messaging'
 import axios from 'axios'
 // import { Image as ImageCompressor} from 'react-native-compressor';
 // import { BASE_URL } from './ApiConstants'
+import { isEqual } from 'lodash'
 
 
 const messaging = null
@@ -234,4 +235,164 @@ export function formatTimeString(timeStr) {
   const formattedTimeString = `${formattedHours}:${formattedMinutes}`;
 
   return formattedTimeString;
+}
+
+export const getMenuChanges = (menu1, menu2) => {
+  const changes = [];
+
+  if (menu1?.length !== menu2?.length) {
+    throw new Error("Menus have different lengths. Cannot compare.");
+  }
+
+  menu1.forEach((category, cIndex) => {
+    const categoryChanged = (
+      category?.available !== menu2?.[cIndex]?.available ||
+      category?.category !== menu2?.[cIndex]?.name
+    );
+
+    if (categoryChanged) {
+      // If the category has changed, update all items in that category
+      category?.items?.forEach((item) => {
+        changes.push({
+          itemId: item?.id,
+          available: menu2?.[cIndex]?.available // Set to the new category's availability
+        });
+      });
+    } else {
+      // If the category has not changed, check individual items
+      category?.items?.forEach((item, iIndex) => {
+        const itemChanged = (
+          item?.available !== menu2?.[cIndex]?.items?.[iIndex]?.available ||
+          item?.name !== menu2?.[cIndex]?.items?.[iIndex]?.itemData?.name
+        );
+
+        if (itemChanged) {
+          changes.push({
+            itemId: item?.id,
+            available: menu2?.[cIndex]?.items?.[iIndex]?.available // Set to the new item's availability
+          });
+        }
+      });
+    }
+  });
+
+  return changes;
+};
+
+
+export const getPrepTime = (time) => {
+  if(!time) return 0
+  return parseInt(time) * 60 * 1000
+}
+
+
+export const validateEditedUserData = (userData) =>{
+  
+  let keys = [
+    "restaurantName",
+    "addressLine1",
+    "city",
+    "username",
+    "fssaiNo",
+    "gst",
+    "location",
+    "phoneNumber",
+    "hotelImage",
+    "hotelLogo"
+   ]
+
+   keys.forEach(key => {
+    if(!userData[key]){
+      return {error: true, message: `${key} is required`}
+    }
+   })
+
+   return {error: false}
+
+
+}
+
+export const getMenuUrl = (id) => {
+  return `${MENU_URL_BASE}/${id}/menu.json`
+}
+
+export const getImagesUrl = (id) => {
+  return `${IMAGES_URL_BASE}/${id}/images.json`
+}
+
+export const getBaseItemData = (online) => {
+  return {
+    ...baseItemData,
+    resAvailable: online
+  }
+}
+
+export const getOrderChatList = (liveOrders = [], chatOrders = []) => {
+  let ordersChatList = []
+  let addedOrders = []
+  liveOrders?.forEach(order => {
+    if(!addedOrders?.includes(order?._id)){
+      ordersChatList.push({
+        id: order?._id,
+        name: `#${order?.orderId}`,
+        lastMessage: order?.orderStatus,
+        unread: true,
+        orderNumber: order?.orderId
+    })
+      addedOrders.push(order?._id)
+    }
+  })
+  chatOrders?.forEach(order => {
+    if(!addedOrders?.includes(order?._id)){
+      ordersChatList.push({
+        id: order?._id,
+        name: `#${order?.orderId}`,
+        lastMessage: order?.orderStatus,
+        unread: true,
+        orderNumber: order?.orderId
+    })
+      addedOrders.push(order?.id)
+    }
+  })
+  return ordersChatList
+}
+
+export const roundNumber = (number, decimalPlaces = 2) => {
+  return !number ? "N/A" : Number(number ?? 0)?.toFixed(decimalPlaces)
+}
+
+export const isMenuEqual = (menu1, menu2) => {
+  loadash
+  return isEqual(menu1, menu2)
+  let valueUnchanged = true
+
+  if (menu1?.length !== menu2?.length) { return false }
+
+  menu1.forEach((category, cIndex) => {
+    if (valueUnchanged) {
+      
+      if (category?.available !== menu2?.[cIndex]?.available || category?.category !== menu2?.[cIndex]?.name) {
+        
+        valueUnchanged = false
+      } else {
+        category?.items?.forEach((item, iIndex) => {
+          
+          if (valueUnchanged) {
+            if (
+              item?.available !== menu2?.[cIndex]?.['items']?.[iIndex]?.available || 
+              item?.name !== menu2?.[cIndex]?.['items']?.[iIndex]?.itemData?.name
+            ) {
+              
+              valueUnchanged = false
+            }
+          }
+        })
+      }
+    }
+  })
+  return valueUnchanged
+}
+
+export const spaces = (count) => {
+  return Array(count).fill('\u00A0').join('')
 }
