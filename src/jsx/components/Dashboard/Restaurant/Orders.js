@@ -100,19 +100,19 @@ const Orders = () => {
     const [orders, setOrders] = useState([])
     const [searchText, setSearchText] = useState('')
 
-    const [activeTab, setActiveTab] = useState(1)
     
-
+    
     const todayRevenue = userData?.restaurantLogin?.todayRevenue ?? 0
-
+    
     // const [selectedOrder, setSelectedOrder] = useState(require("../../../../dummyData/fakeOrder.json"))
-
+    
     const [allOrders, setAllOrders] = useState([
         activeOrdersData,
         processingOrdersData,
         deliveredOrdersData,
     ])
     
+    const [activeTab, setActiveTab] = useState(processingOrdersData?.length ? 1 : activeOrdersData?.length ? 0 : 2 ) 
     // useEffect(() => {
     //     generateToken()
     // },[])

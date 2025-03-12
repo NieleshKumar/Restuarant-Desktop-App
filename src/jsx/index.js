@@ -139,7 +139,7 @@ const Markup = () => {
     //  { url: "restaurant", component: <Restaurant /> },
     //  { url: "withdrow", component: <Withdrow /> },
     //  { url: "menu", component: <Menu /> },
-     { url: "edit-menu", component: <EditMenu /> },
+     { url: "menu", component: <EditMenu /> },
      { url: "orders", component: <Orders /> },
     //  { url: "customer-reviews", component: <CustomerReviews /> },
 
