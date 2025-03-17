@@ -59,6 +59,9 @@ export default function OrderDetails({
 
     const { loading: loadingPrepared } = useOrderPrepared()
     const { refundOrder, loading: refundLoading } = useRefundOrder()
+    let orderData = selectedOrder
+
+    const orderInvalid = orderData?.isCancelled || orderData?.isRefunded || orderData?.isRejected
 
     const billBreakDown = [
         { "Sub-Total": selectedOrder?.billBreakDown?.foodTotal ?? 0 },
@@ -71,7 +74,13 @@ export default function OrderDetails({
                             <h4 className="cate-title mb-sm-3 mb-2 mt-xl-0 mt-3">Order Details</h4>
                             <div className="card h-auto">
                                 <div className="card-body">
+                                {orderData?.riderUnavailable ?
+                                    <div className="mb-4 align-items-center justify-content-center" style={{textAlign: 'center'}}>
+                                        <span className="font-w600 fs-5 text-red" style={{alignSelf: 'center'}}> &#9888; Rider unavailable. Please do not cook until rider is found</span>
+                                    </div>
+                                    : null}
                                     <div className="d-flex align-items-center justify-content-between border-bottom flex-wrap">
+                                        
                                         <div className="mb-4">
                                             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                                                 <h4 className="font-w500">Order #{selectedOrder?.orderId ? `${selectedOrder?.orderId}`?.slice(0, -4) : ''}</h4>
@@ -101,8 +110,9 @@ export default function OrderDetails({
                                             </div>
                                             <span>{new Date(selectedOrder?.createdAt).toDateString()}</span>
                                         </div>
-                                        <div className="orders-img d-flex mb-4">
-                                            {/* <img src={pic1} alt="" /> */}
+                           
+                            <div className="orders-img d-flex mb-4">
+                                {/* <img src={pic1} alt="" /> */}
                                                 <h6 className="font-w500 ms-4">{"Customer :"}{spaces(5)}</h6>
                                             <div>
                                                 <h6 className="font-w500">{selectedOrder?.user?.name ?? selectedOrder?.user?.name ?? selectedOrder?.user?.email}</h6>
@@ -110,7 +120,7 @@ export default function OrderDetails({
                                             </div>
                                         </div>
                                     </div>
-                                   
+                                
                                     <div className="row border-bottom pb-2">
                                         <div className="col-xl-6">
                                             <div className="address-bx mt-3">
@@ -222,12 +232,18 @@ export default function OrderDetails({
                                                 <h6 className="mb-0">{selectedOrder?.rider?.phoneNumber ?? "N/A"} </h6>
                                             </div>
                                         </div> 
+                                        
                                         <div className="col-xl-2"></div>
                                     </div>
+                                        {orderData?.riderUnavailable ?
+                                    <div className="mb-4 align-items-center justify-content-center  " style={{textAlign: 'center'}}>
+                                        <span className="font-w600 fs-5 text-red" style={{alignSelf: 'center'}}> &#9888; Rider unavailable. Please do not cook until rider is found</span>
+                                    </div>
+                                    : null}
                                 </div>
                             </div>
                             <div className="text-end">
-                                {activeTab !== 2 ?
+                                {activeTab !== 2 ?  
                                     <Link to={"#"} onClick={() => setShowRejectModal(true)} className="btn btn-outline-danger me-sm-4 me-2">Reject Order</Link> :
                                     selectedOrder?.orderStatus !== "REFUNDED" ?
                                         <Link to={"#"} onClick={() => setShowRefundModal(true)} className="btn btn-outline-danger me-sm-4 me-2">Refund</Link> : null
@@ -235,7 +251,8 @@ export default function OrderDetails({
 
 
                                 {selectedOrder?.orderStatus === "PENDING"? <Link to={"#"} onClick={() => setOverlayVisible(true)} className="btn btn-primary">Accept Order</Link> : null}
-                                {selectedOrder?.orderStatus === "ACCEPTED"  ? <Link to={"#"} onClick={() => orderPrepared(selectedOrder)} className="btn btn-primary">
+                                {orderData?.isAccepted && !orderData?.isPrepared && !orderInvalid  ? <Link to={"#"} onClick={() => orderPrepared(selectedOrder)} 
+                                className={`btn ${(orderData?.isAccepted && !orderData?.isPrepared && !orderInvalid && !orderData?.riderUnavailable) ? "btn-primary": "btn-disabled"}`}>
                                 { loadingPrepared ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> : "Order Prepared" }
                                     </Link> : null}
                             </div>

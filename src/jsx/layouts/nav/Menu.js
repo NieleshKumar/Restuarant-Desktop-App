@@ -76,6 +76,10 @@ export const MenuList = [
                 title: 'Orders',
                 to: 'orders',
             },
+            {
+                title: 'Chat',
+                to: 'chat',
+            },
             // {
             //     title: 'Reviews',
             //     to: 'customer-reviews',

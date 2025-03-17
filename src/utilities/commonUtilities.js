@@ -8,6 +8,8 @@ import secureLocalStorage from 'react-secure-storage'
 // import { Image as ImageCompressor} from 'react-native-compressor';
 // import { BASE_URL } from './ApiConstants'
 import { isEqual } from 'lodash';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 
 const messaging = null
@@ -625,4 +627,29 @@ export const isMenuEqual = (menu1, menu2) => {
 
 export const spaces = (count) => {
   return Array(count).fill('\u00A0').join('')
+}
+
+export function formatTimestamp(timestamp, onlyDate = false, onlyTime = false) {
+  const date = new Date(timestamp);
+  const options = { day: '2-digit', month: 'short', year: 'numeric' };
+  const formattedDate = date.toLocaleDateString('en-GB', options).replace(',', '');
+  const formattedTime = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+  
+  return onlyDate ? `${formattedDate}` : onlyTime ? `${formattedTime}` :  `${formattedDate}, ${formattedTime}`;
+}
+
+
+export async function displayNotification(remoteMessage = null, callback = () => { }) {
+  const data = JSON.parse(remoteMessage?.data?.data ?? "{}")
+  let title = data?.title ?? data?.info?.title ?? data?.data?.title ?? NOTIFICATION_CONSTANTS.title
+  let body = data?.message ?? data?.info?.message ?? data?.data?.message
+  toast.info(title, {
+    position: "top-right",
+    autoClose: 5000,
+    hideProgressBar: false,
+    closeOnClick: true,
+    pauseOnHover: true,
+    draggable: true,
+    progress: undefined,
+  })
 }

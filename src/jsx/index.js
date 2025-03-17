@@ -125,9 +125,12 @@ import EditMenu from "./components/Dashboard/Restaurant/EditMenu";
 import { onMessage } from "firebase/messaging";
 import { messaging } from "../firebase";
 import { useRestaurantContext } from "../context/restaurant";
-import { deleteMessage, getFirstMessage, parseFCMMessage, retrieveMessages } from "../utilities/commonUtilities";
-import { orderConstants } from "../utilities/constants";
+import { deleteMessage, displayNotification, getFirstMessage, parseFCMMessage, retrieveMessages } from "../utilities/commonUtilities";
+import { INFO_MESSAGE, ORDER_STATUS, orderConstants } from "../utilities/constants";
 import secureLocalStorage from "react-secure-storage";
+import { useAuthContext } from "../context/auth";
+import { useChatScreen } from "../api/useChatScreen";
+import Message from "./components/Dashboard/Message";
 
 
 
@@ -141,6 +144,7 @@ const Markup = () => {
     //  { url: "menu", component: <Menu /> },
      { url: "menu", component: <EditMenu /> },
      { url: "orders", component: <Orders /> },
+     { url: "chat", component: <Message /> },
     //  { url: "customer-reviews", component: <CustomerReviews /> },
 
 
@@ -276,7 +280,89 @@ function MainLayout(){
     setSelectedOrder,
     showIncomingOrderModal,
     setShowIncomingOrderModal,
+    fetchOrderInfo,
+    setChatMessages
 } = useRestaurantContext()
+const {userData, setUserData} = useAuthContext()
+const {
+  getChatImage
+} = useChatScreen()
+
+
+const updateChat = async(incomingData) => {
+  const orderId = incomingData?.data?._id;
+if (!orderId) return;
+
+const message = incomingData?.data?.messageData?.chatData;
+if (!message) return;
+
+setChatMessages(prevMessages => ({
+  ...prevMessages,
+  [orderId]: [...(prevMessages[orderId] || []), message]
+}));
+}
+
+
+const handleOrderStatus = async (remoteMessage) => {
+ let incomingData = JSON.parse(remoteMessage?.data?.data ?? "{}")
+  const orderId = incomingData?.orderId;
+  if (!orderId) return;
+  const orderIndex = data?.restaurantOrders?.findIndex(order => order?._id === orderId);
+  if (orderIndex < 0) return;
+  let newOrderData = await fetchOrderInfo(orderId)
+  if(!newOrderData){ return }
+  let tempRestaurantOrders = [...data?.restaurantOrders]
+  tempRestaurantOrders[orderIndex] = newOrderData?.order
+  let tempOrderData = { ...data }
+  tempOrderData.restaurantOrders = tempRestaurantOrders
+  setData(tempOrderData)
+
+  let tempUser = { ...userData }
+  tempUser['restaurantLogin']['chats'] = tempUser?.restaurantLogin?.chats?.map(order =>
+    order?._id === incomingData?.orderId ? { ...order, status: incomingData?.status } : order
+  );
+  setUserData(tempUser)
+  secureLocalStorage('userData', JSON.stringify(data))
+  displayNotification(remoteMessage)
+
+}
+
+
+const handleOrderChat =  async (remoteMessage)  => {
+  
+    displayNotification(remoteMessage)
+    let data = JSON.parse(remoteMessage?.data?.data ?? "{}")
+    let newMessage = data?.data?.messageData?.chatData
+    let orderId = data?.data?._id
+    let messageCount = newMessage?.messageCount
+
+    let savedChat = secureLocalStorage.getItem(`chat-${orderId}`)
+    let messages = savedChat?.length ? JSON.parse(savedChat) : []
+    // Insert the newMessage in the correct position
+
+    for (let i = 0; i < messages?.length; i++) {
+      if (newMessage?.messageCount < messages?.[i]?.messageCount) {
+        messages.splice(i, 0, newMessage);
+        break;
+      }
+    }
+
+    if(newMessage?.imageId?.length && !newMessage?.image?.length){
+      let image = await getChatImage({imageId: newMessage?.imageId})
+      newMessage.image = image
+      messages.push(newMessage)
+    }else{
+      messages.push(newMessage)
+    }
+
+    // If the newMessage has the highest messageCount, add it at the end
+    if (!messages?.includes(newMessage)) {
+      messages?.push(newMessage);
+    }
+    secureLocalStorage.setItem(`chat-${orderId}`, JSON.stringify(messages ?? []))
+    updateChat(incomingData)
+
+  }
 
 
 const handleIncomingMessage = (remoteMessage) => {
@@ -292,9 +378,17 @@ const handleIncomingMessage = (remoteMessage) => {
         setData(tempData)
         setSelectedOrder(messageData?.incomingData?.data?.data)
         setShowIncomingOrderModal(true)
+      }else if(messageData?.notificationType === ORDER_STATUS){
+        handleOrderStatus(messageData)
+      }else if (messageData?.notificationType === INFO_MESSAGE) {
+        let data = JSON.parse(remoteMessage?.data?.data ?? "{}")
+         secureLocalStorage.setItem('infoMessage', JSON.stringify(data?.data))
+      }else if(incomingData?.type === ORDER_CHAT){
+        handleOrderChat(remoteMessage)
       }
     deleteMessage(remoteMessage?.id)
 }
+
 
 
   useEffect(() => {

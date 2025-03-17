@@ -101,7 +101,7 @@ const useApiClient = () => {
 
   const ApiClient = getInstance()
   const WorkerClient = getInstance(WORKER_URL, true)
-  const orderClient = getInstance(ORDER_CHAT_URL)
+  const orderClient = getInstance(ORDER_CHAT_URL, true)
     return{
         ApiClient,
         WorkerClient,

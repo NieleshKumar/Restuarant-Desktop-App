@@ -1,3 +1,5 @@
+import { NOTIFICATION_CONSTANTS } from "../src/utilities/constants";
+
 importScripts('https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js');
 
@@ -42,17 +44,40 @@ function saveMessage(message) {
 
 
 const messaging = firebase.messaging();
-messaging.onBackgroundMessage((payload) => {
-    saveMessage(payload).then(() => {
-    }).catch(error => {
-      console.error('Error saving message to IndexedDB', error);
-    });
-    // Customize notification here
-    const notificationTitle = 'Background Message Title';
-    const notificationOptions = {
-      body: 'Background Message body.',
-      icon: '/firebase-logo.png'
-    };
-  
-    self.registration.showNotification(notificationTitle, notificationOptions);
+messaging.onBackgroundMessage((remoteMessage) => {
+    saveMessage(remoteMessage)
+      const data = JSON.parse(remoteMessage?.data?.data ?? "{}")
+
+      let title = data?.title ?? data?.info?.title ?? data?.data?.title ?? NOTIFICATION_CONSTANTS.title
+      let body = data?.message ?? data?.info?.message ?? data?.data?.message
+
+      // Customize notification here
+      const notificationTitle = title;
+      const notificationOptions = {
+        body: body,
+        icon: './mainLogo.png',
+      };
+      
+      // // Play local sound
+      // const audio = new Audio("/IncomingOrder.mp3"); // Local sound file
+      // audio.play();
+      self.registration.showNotification(notificationTitle, notificationOptions);
+   
   });
+
+
+  // Handle notification click to focus the tab
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close(); // Close the notification
+
+  event.waitUntil(
+      clients.matchAll({ type: "window", includeUncontrolled: true }).then(clientList => {
+          if (clientList.length > 0) {
+              // Focus on the first available client (tab)
+              return clientList[0].focus();
+          }
+          // Open a new tab if no existing tab is found
+          return clients.openWindow(self.location.origin);
+      })
+  );
+});

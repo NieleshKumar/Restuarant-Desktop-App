@@ -40,6 +40,7 @@ const Provider = props => {
     const [rejectIndex, setRejectIndex] = useState(null)
     const [refundIndex, setRefundIndex] = useState(null)
     const [refundAmount, setRefundAmount] = useState(null)
+    const [chatMessages, setChatMessages] = useState({})
 
   useEffect(() => {
     setUserEdited(!isEqual(intialUserData,editedUserData))
@@ -119,6 +120,20 @@ const Provider = props => {
         console.log(error)
       }
     }
+  }
+
+  const fetchOrderInfo = async (orderId) => {
+    setLoading(true)
+    return new Promise((resolve, reject) => { 
+      ApiClient.get(`/orders/orderInfo/${orderId}`)
+      .then(res => {
+        setLoading(false)
+        resolve(res?.data)
+      }).catch(err => {
+        setLoading(false)
+        reject(false)
+      })
+     })
   }
 
   const updateUserInfo = () => {
@@ -327,7 +342,10 @@ const Provider = props => {
         setRefundAmount,
         showAcceptOrderModal,
         setShowAcceptOrderModal,
-        changeViewOnlyMode
+        changeViewOnlyMode,
+        chatMessages,
+        setChatMessages,
+        fetchOrderInfo
       }}>
       {props.children}
     </Context.Provider>
