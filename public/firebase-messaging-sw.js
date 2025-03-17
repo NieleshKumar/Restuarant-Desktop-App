@@ -1,5 +1,3 @@
-import { NOTIFICATION_CONSTANTS } from "../src/utilities/constants";
-
 importScripts('https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js');
 
@@ -44,25 +42,30 @@ function saveMessage(message) {
 
 
 const messaging = firebase.messaging();
-messaging.onBackgroundMessage((remoteMessage) => {
-    saveMessage(remoteMessage)
-      const data = JSON.parse(remoteMessage?.data?.data ?? "{}")
+messaging.onBackgroundMessage((payload) => {
+    saveMessage(payload).then(() => {
+    }).catch(error => {
+      console.error('Error saving message to IndexedDB', error);
+    });
+    // Customize notification here
+    let data = JSON.parse(payload?.data?.data ?? "{}")
+    let title = data?.title ?? data?.info?.title ?? data?.data?.title
+    if(data?.data?.type === 'INCOMINGORDER'){
+      title = "New Incoming Order!!!"
+    }
+    const notificationTitle = title;
+    const notificationOptions = {
+      body: 'Click to open',
+      icon: '/mainLogo.png',
+      data: { url: self.location.origin },
+      requireInteraction: true, // Makes notification stay until user interacts
+      // vibrate: [200, 100, 200, 100, 200, 100, 400], // Custom vibration pattern
+      sound: '/IncomingOrder.mp3' // Custom sound (if supported)
+    };
 
-      let title = data?.title ?? data?.info?.title ?? data?.data?.title ?? NOTIFICATION_CONSTANTS.title
-      let body = data?.message ?? data?.info?.message ?? data?.data?.message
-
-      // Customize notification here
-      const notificationTitle = title;
-      const notificationOptions = {
-        body: body,
-        icon: './mainLogo.png',
-      };
-      
-      // // Play local sound
-      // const audio = new Audio("/IncomingOrder.mp3"); // Local sound file
-      // audio.play();
-      self.registration.showNotification(notificationTitle, notificationOptions);
-   
+    self.registration.showNotification(notificationTitle, notificationOptions);
+    
+  
   });
 
 
