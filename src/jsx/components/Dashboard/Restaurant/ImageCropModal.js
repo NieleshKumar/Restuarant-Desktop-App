@@ -145,9 +145,9 @@ export default function ImageCropModal({ visible, setVisible, loading = false, c
                 >
                     Cancel
                 </Button>
-                <Button variant="primary" onClick={() => {callback(croppedImage) }}>
+                {croppedImage ? <Button variant="primary" onClick={() => {callback(croppedImage) }}>
                     {loading ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> : "Send"}
-                </Button>
+                </Button> : null}
             </Modal.Footer>
         </Modal>
     )

@@ -33,6 +33,8 @@ const useApiClient = () => {
             headers: allowCors ? {
               "Access-Control-Allow-Origin": "*",
               Authorization: userData?.authToken,
+              'Cache-Control': 'no-cache',
+              'Pragma': 'no-cache'
           } : {
             Authorization: userData?.authToken,
         }      
@@ -88,10 +90,13 @@ const useApiClient = () => {
     let response = await fetch(`${WORKER_URL}${url}`, {
         method: 'PUT',
         headers: {
-          "Access-Control-Allow-Origin": "*",
-          'Content-Type': 'application/json',
+        "Access-Control-Allow-Origin": "*",
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0',
           Authorization: userData?.authToken,
-        },
+      },
         body: JSON.stringify(data),
       });
     response = await response.json()

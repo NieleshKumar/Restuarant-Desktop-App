@@ -50,12 +50,14 @@ messaging.onBackgroundMessage((payload) => {
     // Customize notification here
     let data = JSON.parse(payload?.data?.data ?? "{}")
     let title = data?.title ?? data?.info?.title ?? data?.data?.title
+    let body = data?.message ?? data?.info?.message ?? data?.data?.message
     if(data?.data?.type === 'INCOMINGORDER'){
       title = "New Incoming Order!!!"
+      body = 'Click to open'
     }
     const notificationTitle = title;
     const notificationOptions = {
-      body: 'Click to open',
+      body: body,
       icon: '/mainLogo.png',
       data: { url: self.location.origin },
       requireInteraction: true, // Makes notification stay until user interacts

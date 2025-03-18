@@ -12,6 +12,7 @@ export const WORKER_URL = "https://updatemenu.p-vams-kiran.workers.dev/"
 // export const WORKER_URL = "http://localhost:8787/"
 export const GET_CHAT_URL = "https://pub-5cde4534d2f7408caf448dff3ea19539.r2.dev/"
 export const ORDER_CHAT_URL = "https://order-management.p-vams-kiran.workers.dev/"
+// export const ORDER_CHAT_URL = "http://localhost:8787/"
 
 export const updateFailedMsg = "Failed to update. Please try again in sometime!"
 export const errFillAllFileds = "Please Fill all fields before saving"
