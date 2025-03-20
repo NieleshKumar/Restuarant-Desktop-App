@@ -245,22 +245,23 @@ const Header = ({ onNote }) => {
 							</div> : null}
 							<ul className="navbar-nav header-right">
 								<li>
-									<Dropdown className=" header-profile2 ">
-										<Dropdown.Toggle as="a" className={`nav-link i-false cursor-pointer `} id="droptoggle1"
+									<div className=" header-profile2 " style={{backgroundColor: 'white'}}>
+										<div as="a" className={`nav-link i-false cursor-pointer `} id="droptoggle1"
 										//onClick={DropBtnblog()}
 										>
-											<div className="header-info2 d-flex align-items-center">
-												<img src={profile} alt="" />
+											<div className="header-info2 d-flex align-items-center" style={{backgroundColor: 'white'}}>
+												{/* <img src={profile} alt="" /> */}
 												<div className="d-flex align-items-center sidebar-info">
 													<div>
-														<h6 className="font-w500 mb-0 ms-2">Joshua</h6>
+														<h6 className="font-w500 mb-0 ms-2"><LogoutPage /></h6>
+														
 													</div>
-													<i className="fas fa-chevron-down"></i>
+													{/* <i className="fas fa-chevron-down"></i> */}
 												</div>
 
 											</div>
-										</Dropdown.Toggle>
-										<Dropdown.Menu className="dropdown-menu-end">
+										</div>
+										{/* <Dropdown.Menu className="dropdown-menu-end">
 											<Link to="./app-profile" className="dropdown-item ai-icon ">
 												<svg xmlns="http://www.w3.org/2000/svg" className="text-primary" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"></circle></svg>
 												<span className="ms-2">Profile</span>
@@ -303,8 +304,8 @@ const Header = ({ onNote }) => {
 												<span className="ms-2">Settings </span>
 											</Link>
 											<LogoutPage />
-										</Dropdown.Menu>
-									</Dropdown>
+										</Dropdown.Menu> */}
+									</div>
 								</li>
 							</ul>
 

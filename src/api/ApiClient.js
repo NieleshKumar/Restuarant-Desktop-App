@@ -42,7 +42,7 @@ const useApiClient = () => {
           
         instance.interceptors.request.use(function (config) {
           // Log the route being called
-          console.log('Calling API route:', config.url);
+          // console.log('Calling API route:', config.url);
           return config;
         }, function (error) {
           return Promise.reject(error);

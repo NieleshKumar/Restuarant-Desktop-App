@@ -71,7 +71,7 @@ export default function ImageCropModal({ visible, setVisible, loading = false, c
     }, [visible])
 
     return (
-        <Modal className="fade" show={visible} centered>
+        <Modal className="fade" show={visible} centered style={{transform: 'scale(1.5)'}}>
             <Modal.Header>
                 <Modal.Title>Select Image</Modal.Title>
                 <Button
@@ -100,22 +100,21 @@ export default function ImageCropModal({ visible, setVisible, loading = false, c
                             <div
                                 onClick={() => fileInputRef.current.click()} // Opens file selector when clicked
                                 style={{
-                                    width: "150px",
-                                    height: "150px",
+                                    // width: "12rem",
+                                    height: "12rem",
                                     border: "2px dashed #ccc",
                                     borderRadius: "10px",
                                     cursor: "pointer",
-                                    backgroundSize: "cover",
-                                    backgroundPosition: "center",
-                                    backgroundImage: `url(${uploadImage})`, // Show selected image or placeholder
+                                    alignItems: 'center',
                                 }}
                             >
-
+                                <img src={uploadImage}   alt="Cropped" style={{ objectFit: 'contain', width: "11rem",
+                                    height: "12rem", alignSelf: 'center', marginLeft: '5.5rem'}} />
                             </div>
                         </> : null}
                         {imageSrc ? <>
                         {imageSrc && !croppedImage ? (
-                            <div style={{ position: "relative", width: "300px", height: "300px" }}>
+                            <div style={{ position: "relative", height: "15rem" }}>
                                 <Cropper
                                     image={imageSrc}
                                     crop={crop}
@@ -128,9 +127,9 @@ export default function ImageCropModal({ visible, setVisible, loading = false, c
                             </div>
                         ) : <div>
                             <p>Cropped Image Preview:</p>
-                            <img src={croppedImage} alt="Cropped" style={{ maxWidth: "200px" }} />
+                            <img src={croppedImage} alt="Cropped" style={{ marginLeft: '3rem', }} />
                         </div>}
-                        {imageSrc && !croppedImage ? <Button variant="primary centered" onClick={getCroppedImage} style={{marginTop: '1rem', backgroundColor: 'red', alignSelf: 'center'}}>
+                        {imageSrc && !croppedImage ? <Button variant="primary centered" onClick={getCroppedImage} style={{marginTop: '1rem', marginLeft: '6.5rem', backgroundColor: 'red', alignSelf: 'center'}}>
                             Crop Image
                         </Button> : null}
                         </> : null
@@ -146,7 +145,7 @@ export default function ImageCropModal({ visible, setVisible, loading = false, c
                     Cancel
                 </Button>
                 {croppedImage ? <Button variant="primary" onClick={() => {callback(croppedImage) }}>
-                    {loading ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> : "Send"}
+                    {loading ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> : "Ok"}
                 </Button> : null}
             </Modal.Footer>
         </Modal>

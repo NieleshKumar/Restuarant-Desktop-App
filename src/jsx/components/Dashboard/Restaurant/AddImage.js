@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { getBase64Image } from '../../../../utilities/commonUtilities';
+import uploadImage from './../../../../images/uploadImage.jpg';
 
 const AddImage = ({image = null, setImage = () => {}}) => {
  
@@ -29,10 +30,10 @@ const AddImage = ({image = null, setImage = () => {}}) => {
       />
       <label htmlFor="fileInput">
         <img
-          src={image?.length ? getBase64Image(image): 'https://via.placeholder.com/150'}
+          src={image?.length ? getBase64Image(image): uploadImage }
           alt="Uploaded"
           
-          style={{ width: '10rem', height: '10rem', cursor: 'pointer' , borderRadius: '1rem', resize: 'both' }}
+          style={{ width: '12rem', height: '12rem', cursor: 'pointer' , borderRadius: '1rem', resize: 'both' }}
         />
       </label>
     </div>

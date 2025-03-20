@@ -39,10 +39,10 @@ const Provider = props => {
     }
 
     const login = async (token, restaurantId, data) => {
-        await secureLocalStorage.setItem('token', token)
-        await secureLocalStorage.setItem('userData', JSON.stringify(data))
-        await secureLocalStorage.setItem('loginTime', JSON.stringify({ loginTime: new Date().valueOf() }))
-        await secureLocalStorage.setItem('restaurantId', restaurantId)
+        secureLocalStorage.setItem('token', token)
+        secureLocalStorage.setItem('userData', JSON.stringify(data))
+        secureLocalStorage.setItem('loginTime', JSON.stringify({ loginTime: new Date().valueOf() }))
+        secureLocalStorage.setItem('restaurantId', restaurantId)
         setToken(token)
         setUserData(data)
     
@@ -50,17 +50,16 @@ const Provider = props => {
     }
 
     const updateUser = async (userData) => {
-        await secureLocalStorage.setItem('userData', JSON.stringify(userData))
+        secureLocalStorage.setItem('userData', JSON.stringify(userData))
         setUserData(userData)
     }
 
 
     const logout = async () => {
-        console.log('lohgging out')
-        await secureLocalStorage.removeItem('token')
-        await secureLocalStorage.removeItem('userData')
-        await secureLocalStorage.removeItem('loginTime')
-        await secureLocalStorage.removeItem('restaurantId')
+        secureLocalStorage.removeItem('token')
+        secureLocalStorage.removeItem('userData')
+        secureLocalStorage.removeItem('loginTime')
+        secureLocalStorage.removeItem('restaurantId')
         setToken(null)
         setUserData(null)
         setIsAppReady(true)

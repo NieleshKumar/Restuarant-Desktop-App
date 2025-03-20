@@ -3,7 +3,7 @@ import { Button, Col, Container, Dropdown, ListGroup, Modal } from 'react-bootst
 import { useMenuContext } from '../../../../context/menu'
 import useMenuApi from '../../../../api/MenuApi/useMenuApi'
 import { baseItemData, valueToLabel } from '../../../../utilities/constants'
-import validateItemData, { formatTimeString, hasValue } from '../../../../utilities/commonUtilities'
+import validateItemData, { formatTimeString, getBase64Image, hasValue } from '../../../../utilities/commonUtilities'
 // import TimePicker from 'react-time-picker/dist/TimePicker'
 // import TimePicker from '@ashwinthomas/react-time-picker-dropdown';
 import TimePicker from 'react-bootstrap-time-picker';
@@ -11,6 +11,8 @@ import { timeFromInt } from 'time-number';
 import { timeToInt } from 'time-number';
 import AddImage from './AddImage'
 import swal from 'sweetalert'
+import ImageCropModal from './ImageCropModal'
+import uploadImage from './../../../../images/uploadImage.jpg';
 
 export default function AddItem({ iIndex = null, cIndex = null, itemId = null }) {
     const gstSlabs = [0, 5, 12, 18, 28]
@@ -38,6 +40,9 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
         type: null,
         index: null
     })
+
+    const [showImageSelector, setShowImageSelector] = useState(false)
+
     const updateMenuItem = itemId ? updateItem : addItem
 
 
@@ -90,6 +95,8 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
         setItemUpdated(true)
     }
 
+    
+
     const handleImageChange = (image) => {
         let compressedImage = image
         setData({
@@ -98,6 +105,11 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
             image: "image?.path"
         })
         setItemUpdated(true)
+    }
+
+    const pickImage = (image) => {
+        handleImageChange(`${image}`?.replace(/'/g, ''))
+        setShowImageSelector(false)
     }
 
     const addTimeSlot = () => {
@@ -218,6 +230,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
     }
     return (
         <div className="card">
+            <ImageCropModal visible={showImageSelector} setVisible={setShowImageSelector} callback={pickImage}/>
             <div className='justify-content-between d-flex m-2'>
                 <h4 className="cate-title m-3">Category Items Details</h4>
 
@@ -257,8 +270,23 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                     </Dropdown.Menu>
                 </Dropdown>
                 </div>
-                {/* <img src='' alt='upload Imahe' height={''}/> */}
-                <AddImage image={data?.imageAsset} setImage={handleImageChange}/>
+                <div style={{flexDirection: 'column', display: 'flex', alignItems: 'center'}}>
+
+                <img 
+                    src={data?.imageAsset?.length ? getBase64Image(data?.imageAsset) : uploadImage} 
+                    alt='upload Image' 
+                    onClick={() => setShowImageSelector(true)}
+                    style={{
+                        height: '15rem',
+                        width: '15rem',
+                        cursor: 'pointer',
+                        objectFit: 'contain',
+                        marginBottom: '1rem'
+                    }}
+                    />
+                    <label className="form-label">**Click to change image </label>
+                </div>
+                {/* <AddImage image={data?.imageAsset} setImage={handleImageChange}/> */}
                 </div>
 
                 <div className="modal-inside">

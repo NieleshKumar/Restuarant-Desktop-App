@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from 'react'
+import React, { useCallback, useEffect, useReducer, useState } from 'react'
 import { Accordion, Button, Col, Dropdown, Form, Modal, Nav, Tab } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import useMenuApi from '../../../../api/MenuApi/useMenuApi';
@@ -51,6 +51,7 @@ function EditMenu() {
     } = useMenuContext()
     const { getMenu } = useMenuApi()
     const [currentItem, setCurrentitem] = useState(null)
+    const [refreshing, setRefreshing] = React.useState(false);
 
 
     const updateCategoryAvailability = (i) => {
@@ -101,6 +102,13 @@ function EditMenu() {
         } 
     }, [])
 
+    const refreshMenu = useCallback(async () => {
+        setRefreshing(true);
+        await getMenu(true)
+        setRefreshing(false);
+
+    }, []);
+
     return (
         <>
             <div className="row">
@@ -118,6 +126,12 @@ function EditMenu() {
                     </div>
                    {!addItem ?  <div className='justify-content-between d-flex m-2'>
                         <h4 className="cate-title m-3">Category Items Details</h4>
+                        <Button className="me-2 mb-2 align-self-end" variant="info" disabled={refreshing} onClick={refreshMenu}>
+                            <span className="btn-icon-start text-info">
+                               {refreshing ? <i className="fa fa-save color-save" /> :  <i className="fa fa-refresh color-info" />}
+                            </span> 
+                            Refresh menu
+                        </Button>
                         <Button className="me-2 mb-2 align-self-end" variant="info" onClick={handleOpenAddItem}>
                             <span className="btn-icon-start text-info">
                                 <i className="fa fa-plus color-info" />
