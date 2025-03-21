@@ -25,6 +25,7 @@ const Provider = props => {
     const [editedCatgeory, setEditedCatgeory] = useState({cIndex: null, type: 'add', value:''})
     const [menuError, setMenuError] = useState(false)
     const [menuLoading, setMenuLoading] = useState(false)
+    const [menuChanges, setMenuChanges] = useState({})
     const fuse =  new Fuse(
       intialiseSearchData(menu ?? []),
       fuseOptions) 
@@ -90,6 +91,23 @@ const Provider = props => {
       setShowCategoryDialog(false)
     }
 
+    const checkMenuUpdate = (item, noUpdate=false) => {
+      if(noUpdate){
+        setMenuChanges({})
+        setMenuUpdated(false)
+        return
+      }
+      
+      let tempMenuChanges = { ...menuChanges }
+      if (tempMenuChanges?.[item?.id] === undefined) {
+        tempMenuChanges[item?.id] = item?.available
+      } else {
+        delete tempMenuChanges?.[item?.id]
+      }
+      setMenuChanges(tempMenuChanges)
+      setMenuUpdated(Object.keys(tempMenuChanges)?.length)
+    }
+
     return (
         <Context.Provider
           value={{
@@ -125,7 +143,8 @@ const Provider = props => {
             menuError,
             setMenuError,
             menuLoading,
-            setMenuLoading
+            setMenuLoading,
+            checkMenuUpdate
           }}
           >
             {props.children}

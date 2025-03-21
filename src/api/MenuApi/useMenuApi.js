@@ -96,11 +96,12 @@ export default function useMenuApi() {
         }
     }
 
-    const updateMenu = async () => {
+    const updateMenu = async (menuChanges) => {
         setSavingMenu(true)
         try {
             // let updatedMenuItems = getMenuChanges(initialMenu, menu)
             let updatedMenuItems = Object.keys(menuChanges)?.map(key => {return { itemId: key, available: menuChanges[key] }})
+            // let updatedMenuItems = menuChanges
             // check above to send only the changes menu, it is sending all items in second attempt
             let res = await WorkerClient.post('/business/updateMenu', {
                 "type": "menu",
@@ -119,13 +120,13 @@ export default function useMenuApi() {
             checkMenuUpdate(null, true)
             let tempMenu = [...menu]
             setInitialMenu(JSON.parse(JSON.stringify(tempMenu)))
-            setMenuChanges({})
+            // setMenuChanges({})
             swal("Saved Successfully","Menu has been updated successfully", 'success')
             setNeedToUpdateMenu(false)
             return res?.status === 200
         } catch (error) {
             console.log(error)
-            alert("Failed to Save", 'error' )
+            swal("Failed to Save", 'error' )
             setSavingMenu(false)
             setNeedToUpdateMenu(false)
             return false

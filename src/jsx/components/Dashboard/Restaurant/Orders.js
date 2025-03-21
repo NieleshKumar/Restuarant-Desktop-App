@@ -70,29 +70,6 @@ const Orders = () => {
         
     } = useOrders()
 
-    const {
-        online,
-        updateOnline,
-        rushHour,
-        setRushHour,
-        backgroundColor,
-        updateRuhsHour
-    }
-        = useRestaurantContext()
-
-
-    const {
-        acceptOrder,
-        error: acceptError,
-        loading: acceptLoading
-    } = useAcceptOrder()
-
-    const {
-        cancelOrder,
-        error: cancelError,
-        loading: cancelLoading
-    } = useCancelOrder()
-
     const { orderPrepared, loading: loadingPrepared } = useOrderPrepared()
     const { refundOrder, loading: refundLoading } = useRefundOrder()
 

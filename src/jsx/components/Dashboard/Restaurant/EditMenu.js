@@ -107,7 +107,7 @@ function EditMenu() {
     }
 
     const handleSaveMenu = async() => {
-        await updateMenu()
+        await updateMenu(changes)
         setChanges({})
     }
 
@@ -177,13 +177,13 @@ function EditMenu() {
                                 </Button>:
                                 <Button className="mt-3 me-2 mb-2 align-self-end " variant="secondary" disabled={savingMenu} onClick={handleSaveMenu}>
                                     <span className="btn-icon-start text-secondary">
-                                    {!savingMenu ? <i className="fa fa-save color-save" /> :  <i className="fa fa-refresh color-info" />}
+                                    {!savingMenu ? <i className="fa fa-save color-save" /> :  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> }
                                     </span>
                                     {savingMenu ? "Saving" : "Save"} changes
                                 </Button>}
                             </div>
                             <div className="card-body" style={{maxHeight: '100vh', overflow: 'scroll'}}>
-                                <Accordion className={"accordion accordion-primary-solid"} defaultActiveKey="0">
+                                <Accordion className={"accordion accordion-primary-solid"}>
                                     {menu?.map((data, i) => (
                                         <Accordion.Item key={`category-${i}`} eventKey={`${i}`} b>
                                             <Accordion.Header className={`accordion-header-primary`}

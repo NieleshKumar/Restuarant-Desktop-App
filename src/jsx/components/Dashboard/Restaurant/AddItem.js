@@ -579,8 +579,10 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                 </Button>
             </div>
             <div className="modal-footer">
-                <button type="button" className="btn btn-secondary" onClick={() => dispatch({ type: 'addMenu' })}>Close</button>
-                <button type="button" className="btn btn-primary">Save changes</button>
+                {/* <button type="button" className="btn btn-secondary" onClick={() => dispatch({ type: 'addMenu' })}>Close</button> */}
+                <button type="button" className="btn btn-primary" disabled={!itemUpdated || saving} onClick={handleSubmit}>
+                {saving ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>  : "Save"}
+                </button>
             </div>
 
         </div>
