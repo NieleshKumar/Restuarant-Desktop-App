@@ -13,6 +13,7 @@ import AddImage from './AddImage'
 import swal from 'sweetalert'
 import ImageCropModal from './ImageCropModal'
 import uploadImage from './../../../../images/uploadImage.jpg';
+import isEqual from 'react-fast-compare'
 
 export default function AddItem({ iIndex = null, cIndex = null, itemId = null }) {
     const gstSlabs = [0, 5, 12, 18, 28]
@@ -20,6 +21,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
     const [data, setData] = useState(
         cIndex !== null && iIndex !== null ? menu?.[cIndex]?.['items']?.[iIndex]?.itemData : baseItemData
     )
+    const originalData = cIndex !== null && iIndex !== null ? menu?.[cIndex]?.['items']?.[iIndex]?.itemData : baseItemData
     const { addItem, updateItem, deleteItem } = useMenuApi()
     const [showTimeDialog, setShowTimeDialog] = useState(false)
     const refRBSheet = useRef();
@@ -92,9 +94,14 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
 
     const handleChange = key => value => {
         setData({ ...data, [key]: value })
-        setItemUpdated(true)
     }
 
+
+    useEffect(() => {
+        setItemUpdated(!isEqual(originalData, data))
+
+    },[data])
+    
     
 
     const handleImageChange = (image) => {
@@ -104,7 +111,6 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
             imageAsset: compressedImage,
             image: "image?.path"
         })
-        setItemUpdated(true)
     }
 
     const pickImage = (image) => {

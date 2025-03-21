@@ -65,6 +65,7 @@ export default function useLogin() {
 
   const onLogin = async () => {
     if (isValid()) {
+      setLoading(true)
       // const username = await usernameRef.current.value
       // const password = await passwordRef.current.value
       // mutate({ variables: { username, password } })
@@ -103,6 +104,7 @@ export default function useLogin() {
     username,
     password,
     signUpData,
-    setSignUpData
+    setSignUpData,
+    loading
   }
 }

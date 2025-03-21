@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from "react";
 
 /// React router dom
-import {  Routes, Route, Outlet  } from "react-router-dom";
+import {  Routes, Route, Outlet, useLocation  } from "react-router-dom";
 
 /// Css
 import "./index.css";
@@ -242,7 +242,13 @@ const Markup = () => {
 //     { url: "table-bootstrap-basic", component: <BootstrapTable /> },
 
   ];
-  
+ let routePaths = allroutes?.map(route => `/${route.url}`)
+  const location = useLocation()
+  useEffect(() => {
+    if(routePaths?.includes(location.pathname)){
+      secureLocalStorage.setItem('prevRoute', location.pathname)
+    }
+  },[location.pathname])
 
   return (
     <>

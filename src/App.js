@@ -18,6 +18,7 @@ import SimpleCont from './context/simpleCont';
 import { useAuthContext } from './context/auth';
 import { generateToken, reequestToken } from './firebase';
 import OrderModals from './jsx/components/Dashboard/Restaurant/OrderModals';
+import secureLocalStorage from 'react-secure-storage';
 
 
 const SignUp = lazy(() => import('./jsx/pages/Registration'));
@@ -62,7 +63,8 @@ function App(props) {
     // reequestToken()
     // generateToken()
     if(userData){
-      navigate('/orders');
+
+      navigate(secureLocalStorage.getItem('prevRoute') ?? '/orders');
     }
   },[userData])
   

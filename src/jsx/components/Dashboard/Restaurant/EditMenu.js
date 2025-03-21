@@ -32,7 +32,7 @@ function EditMenu() {
         handleUpdateCategories,
         handleDeleteCategory,
         selectedItem,
-        setSelectedItem
+        setSelectedItem,
     } = useMenuContext()
     const cookingTimes = Array(6).fill(0).map((_, i) => (i + 1) * 5);
     const {
@@ -49,24 +49,34 @@ function EditMenu() {
         initialMenu,
         setInitialMenu
     } = useMenuContext()
-    const { getMenu } = useMenuApi()
+    const { getMenu, updateMenu } = useMenuApi()
     const [currentItem, setCurrentitem] = useState(null)
     const [refreshing, setRefreshing] = React.useState(false);
-
+    const [changes, setChanges]= useState({})
 
     const updateCategoryAvailability = (i) => {
         let tempMenu = [...menu]
         tempMenu[i]['available'] = !tempMenu?.[i]?.['available']
-        // console.log('initialMenu',initialMenu, 'menu',menu)
-        setMenuUpdated(!isMenuEqual(tempMenu,initialMenu))
+        if(Object.keys(changes)?.includes(tempMenu[i]?.id)){
+            let tempChanges = {...changes}
+            delete tempChanges[tempMenu[i]?.id]
+            setChanges(tempChanges)
+        }else{
+            setChanges({...changes, [tempMenu[i]?.id]: tempMenu[i]?.available})
+        }
         setMenu(tempMenu)
 
     }
     const updateItemAvailability = (cIndex,iIndex) => {
         let tempMenu = [...menu]
         tempMenu[cIndex]['items'][iIndex]['available'] = !tempMenu[cIndex]['items'][iIndex]['available']
-        // console.log('initialMenu',initialMenu, 'menu',menu)
-        setMenuUpdated(!isMenuEqual(tempMenu,initialMenu))
+        if(Object.keys(changes)?.includes(tempMenu[cIndex]['items'][iIndex]?.id)){
+            let tempChanges = {...changes}
+            delete tempChanges[tempMenu[cIndex]['items'][iIndex]?.id]
+            setChanges(tempChanges)
+        }else{
+            setChanges({...changes, [tempMenu[cIndex]['items'][iIndex]?.id]: tempMenu[cIndex]['items'][iIndex]?.available})
+        }
         setMenu(tempMenu)
 
     }
@@ -96,16 +106,27 @@ function EditMenu() {
         }
     }
 
+    const handleSaveMenu = async() => {
+        await updateMenu()
+        setChanges({})
+    }
+
     useEffect(() => {
         if (!menu) {
             getMenu()
         } 
     }, [])
 
+
+    useEffect(() => {
+        setMenuUpdated(Object.keys(changes)?.length > 0)
+    },[changes])
+
     const refreshMenu = useCallback(async () => {
         setRefreshing(true);
         await getMenu(true)
         setRefreshing(false);
+        setMenuUpdated(false)
 
     }, []);
 
@@ -154,11 +175,11 @@ function EditMenu() {
                                     </span>
                                     Add new category
                                 </Button>:
-                                <Button className="mt-3 me-2 mb-2 align-self-end " variant="secondary" onClick={() => dispatch({ type: 'addCategory' })}>
+                                <Button className="mt-3 me-2 mb-2 align-self-end " variant="secondary" disabled={savingMenu} onClick={handleSaveMenu}>
                                     <span className="btn-icon-start text-secondary">
-                                        <i className="fa fa-plus color-secondary" />
+                                    {!savingMenu ? <i className="fa fa-save color-save" /> :  <i className="fa fa-refresh color-info" />}
                                     </span>
-                                    Save changes
+                                    {savingMenu ? "Saving" : "Save"} changes
                                 </Button>}
                             </div>
                             <div className="card-body" style={{maxHeight: '100vh', overflow: 'scroll'}}>

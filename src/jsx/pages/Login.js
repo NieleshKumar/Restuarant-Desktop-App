@@ -30,7 +30,7 @@ function Login (props) {
 
 
 	function loginFailed () {
-		swal("Login failed", `
+		swal("Login failed", Notification.permission === 'granted' ? "" :`
 		Notification permission not granted\n 
 		1. Open your browser settings.\n
 		2. Navigate to Privacy and Security settings.\n
@@ -39,6 +39,10 @@ function Login (props) {
 	}
 
 	function loginUser(e) {
+		if(loading){
+			return
+		
+		}
 		e.preventDefault();
 		if(Notification.permission === 'granted'){
 			handleLogin(e)
@@ -58,7 +62,7 @@ function Login (props) {
 						handleLogin(e)
 					}
 					else{
-						loginFailed
+						loginFailed()
 					}
 				})
 			} else {
@@ -168,7 +172,13 @@ function Login (props) {
 												</div> */}
 											</div>
 											<div className="text-center">
-												<button type="submit" className="btn btn-primary btn-block">Sign Me In</button>
+												<button type="submit" className="btn btn-primary btn-block" disabled={loading}>
+													{
+														loading ?
+														<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> :
+														"Sign Me In"
+													}
+													</button>
 											</div>
 										</form>
 										{/* <div className="text-center my-3">

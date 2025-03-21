@@ -60,6 +60,7 @@ const Provider = props => {
         secureLocalStorage.removeItem('userData')
         secureLocalStorage.removeItem('loginTime')
         secureLocalStorage.removeItem('restaurantId')
+        secureLocalStorage.clear()
         setToken(null)
         setUserData(null)
         setIsAppReady(true)
