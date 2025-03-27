@@ -17,7 +17,7 @@ import useOrderPrepared from '../../../../api/useOrderPrepared';
 import useRefundOrder from '../../../../api/useRefundOrder';
 import swal from 'sweetalert';
 import Fuse from 'fuse.js';
-import { intialiseOrderSearchData } from '../../../../utilities/commonUtilities';
+import { formatTimestamp, intialiseOrderSearchData } from '../../../../utilities/commonUtilities';
 import OrderDetails from './OrderDetails';
 import { Restaurant } from '../../../../context';
 
@@ -109,12 +109,23 @@ const Orders = () => {
     const updateSearch = (e) => {
         const text = e?.target?.value ?? ""
         setSearchText(text)
-        let fuseResults = fuse.search(text)
+        // let fuseResults = fuse.search(text)
         if(text?.length){
-            setOrders(fuseResults?.map(order => data?.restaurantOrders?.[order?.item?.index]))
+            // setOrders(fuseResults?.map(order => data?.restaurantOrders?.[order?.item?.index]))
+            setAllOrders([
+                activeOrdersData?.filter(order => `${order?.orderId}`?.includes(text)),
+                processingOrdersData?.filter(order => `${order?.orderId}`?.includes(text)),
+                deliveredOrdersData?.filter(order => `${order?.orderId}`?.includes(text)),
+
+            ])
         }
         else{
-            setOrders(data?.restaurantOrders)
+            // setOrders(data?.restaurantOrders)
+            setAllOrders([
+                activeOrdersData,
+                processingOrdersData,
+                deliveredOrdersData,
+            ])
         }
     }
 
@@ -221,7 +232,7 @@ const Orders = () => {
                                                                         }}>{item?.orderId ? `${item?.orderId}`?.slice(-4) : `No order ID`}</h4>
 
                                                                     </div>
-                                                                    <span>June 1, 2020, 08:22 AM 
+                                                                    <span>{formatTimestamp(item?.orderId)}
                                                                     <h6 style={{
                                                                             backgroundColor: "#FC8019",
                                                                             color: 'white',

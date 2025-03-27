@@ -126,7 +126,7 @@ import { onMessage } from "firebase/messaging";
 import { messaging } from "../firebase";
 import { useRestaurantContext } from "../context/restaurant";
 import { deleteMessage, displayNotification, getFirstMessage, parseFCMMessage, retrieveMessages } from "../utilities/commonUtilities";
-import { INFO_MESSAGE, ORDER_STATUS, orderConstants } from "../utilities/constants";
+import { INFO_MESSAGE, ORDER_CHAT, ORDER_STATUS, orderConstants } from "../utilities/constants";
 import secureLocalStorage from "react-secure-storage";
 import { useAuthContext } from "../context/auth";
 import { useChatScreen } from "../api/useChatScreen";
@@ -295,16 +295,11 @@ const {
 } = useChatScreen()
 
 
-const updateChat = async(incomingData) => {
-  const orderId = incomingData?.data?._id;
-if (!orderId) return;
-
-const message = incomingData?.data?.messageData?.chatData;
-if (!message) return;
-
+const updateChat = async({messages = [], orderId}) => {
+if (!orderId || !messages?.length) return;
 setChatMessages(prevMessages => ({
   ...prevMessages,
-  [orderId]: [...(prevMessages[orderId] || []), message]
+  [orderId]: messages
 }));
 }
 
@@ -366,7 +361,7 @@ const handleOrderChat =  async (remoteMessage)  => {
       messages?.push(newMessage);
     }
     secureLocalStorage.setItem(`chat-${orderId}`, JSON.stringify(messages ?? []))
-    updateChat(incomingData)
+    updateChat({orderId, messages})
 
   }
 
@@ -376,7 +371,7 @@ const handleIncomingMessage = (remoteMessage) => {
       if(messageData?.notificationType === orderConstants.INCOMINGORDER){
         let tempData = secureLocalStorage.getItem('allOrders')
         tempData = JSON.parse(tempData)
-        if(tempData?.restaurantOrders?.length){
+        if(tempData?.restaurantOrders?.length){'infoMessage',
           tempData?.restaurantOrders?.push(messageData?.incomingData?.data?.data)
         }else{
           tempData = {...tempData, restaurantOrders: [messageData?.incomingData?.data?.data]}
@@ -389,7 +384,7 @@ const handleIncomingMessage = (remoteMessage) => {
       }else if (messageData?.notificationType === INFO_MESSAGE) {
         let data = JSON.parse(remoteMessage?.data?.data ?? "{}")
          secureLocalStorage.setItem('infoMessage', JSON.stringify(data?.data))
-      }else if(incomingData?.type === ORDER_CHAT){
+      }else if(messageData?.notificationType === ORDER_CHAT){
         handleOrderChat(remoteMessage)
       }
     deleteMessage(remoteMessage?.id)

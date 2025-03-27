@@ -258,7 +258,7 @@ export default function validateItemData(item) {
 
 export const parseFCMMessage = (remoteMessage) => {
   let incomingData = JSON.parse(remoteMessage?.data?.data ?? '{}')
-  let notificationType = incomingData?.data?.type
+  let notificationType = incomingData?.data?.type ?? incomingData?.type
   return {incomingData, notificationType}
 
 }

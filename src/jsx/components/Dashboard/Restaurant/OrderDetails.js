@@ -163,6 +163,15 @@ export default function OrderDetails({
                                                 )
                                             })
                                         }
+                                        {selectedOrder?.billBreakDown?.restOrderManagementCharges ?
+                                        <div className="d-flex align-items-center mb-4">
+
+                                        <div>
+                                            <p className="font-w600 text-nowrap mb-0"><Link to={"#"}>Order management Charges</Link></p>
+                                            {/* <p className="mb-0">x{item?.qty ?? 1}</p> */}
+                                        </div>
+                                        <h5 className="text-primary mb-0 ms-auto">{`${rupeeSymbol} ${selectedOrder?.billBreakDown?.restOrderManagementCharges ?? 0}`}</h5>
+                                    </div>: null}
                                         <div className="d-flex align-items-center justify-content-between">
                                             <h4 className="font-w500 mb-0">Discount</h4>
                                             <h4 className="cate-title text-primary">
