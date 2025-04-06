@@ -12,6 +12,9 @@ export default function IngredientGroup({
 }) {
     const [expanded, setExpanded] = useState(true);
 
+let min = parseInt(group?.ingredient?.min || group?.min ? group?.ingredient?.min ?? group?.min : "1")
+let max = parseInt(group?.ingredient?.max || group?.max ? group?.ingredient?.max ?? group?.max : "1")
+
     const addIngredient = () => {
 
         let ingredient = {
@@ -126,11 +129,11 @@ export default function IngredientGroup({
 
                         <div className="col-xl-2 me-4">
                             <label >Min. {title}</label>
-                            <input type="number" className="form-control" id="exampleInputnumber"  value={group?.ingredient?.min ?? ""} onChange={(e) => handleIngredientCount('min')(e.target.value)} />
+                            <input type="number" className="form-control" id="exampleInputnumber"  value={min} onChange={(e) => handleIngredientCount('min')(e.target.value)} />
                         </div>
                         <div className="col-xl-2">
                             <label >Max. {title}</label>
-                            <input type="number" className="form-control" id="exampleInputnumber"  value={group?.ingredient?.max ?? ""} onChange={(e) => handleIngredientCount('max')(e.target.value)} />
+                            <input type="number" className="form-control" id="exampleInputnumber"  value={max} onChange={(e) => handleIngredientCount('max')(e.target.value)} />
                         </div>
                     </div>
                 </>
