@@ -3,11 +3,12 @@ import { Accordion, Button, Col, Dropdown, Form, Modal, Nav, Tab } from 'react-b
 import { Link } from 'react-router-dom';
 import useMenuApi from '../../../../api/MenuApi/useMenuApi';
 import { useMenuContext } from '../../../../context/menu';
-import { BASE_ITEM } from '../../../../utilities/constants';
+import { BASE_ITEM, fuseOptions } from '../../../../utilities/constants';
 import AddItem from './AddItem';
 import EditItem from './EditItem';
-import { isMenuEqual } from '../../../../utilities/commonUtilities';
+import { intialiseSearchData, isMenuEqual } from '../../../../utilities/commonUtilities';
 import AddCategory from './AddCategory';
+import Fuse from 'fuse.js'
 
 function reducer(state, action) {
     if (action.type === "addMenu") {
@@ -24,6 +25,8 @@ function EditMenu() {
     const [state, dispatch] = useReducer(reducer, false);
     const [itemInfo, setItemInfo] = useState(null)
     const [addItem, setAddItem] = useState(false)
+    const [searchText, setSearchText] = useState('')
+    const [searchedItems, setSearchItems] = useState('')
     const {
         showCategoryDialog,
         editedCatgeory, 
@@ -53,6 +56,9 @@ function EditMenu() {
     const [currentItem, setCurrentitem] = useState(null)
     const [refreshing, setRefreshing] = React.useState(false);
     const [changes, setChanges]= useState({})
+    let [fuse, setFuse] =  useState(new Fuse(
+        intialiseSearchData(menu ?? []),
+        fuseOptions))
 
     const updateCategoryAvailability = (i) => {
         let tempMenu = [...menu]
@@ -81,6 +87,12 @@ function EditMenu() {
 
     }
 
+    useEffect(() => {
+        setFuse(new Fuse(
+          intialiseSearchData(menu ?? []),
+          fuseOptions
+        ))
+    }, [menu])
 
     const handleOpenAddItem = () => {
         if(selectedItem === null || !itemUpdated){
@@ -130,6 +142,18 @@ function EditMenu() {
 
     }, []);
 
+    const updateSearch = (e) => {
+        const text = e?.target?.value ?? ""
+        setSearchText(text)
+        
+        if(text?.length){
+            const searchResults = fuse.search(text)
+            setSearchItems(searchResults?.map(r => r?.item?.id))
+        }
+        else{
+           setSearchItems([])
+        }
+    }
     return (
         <>
             <div className="row">
@@ -142,7 +166,7 @@ function EditMenu() {
                                 </svg>
                                 </Link>
                             </span>
-                            <input type="text" className="form-control p-0" placeholder="Search here" />
+                            <input type="text" className="form-control p-0" value={searchText} onChange={updateSearch} placeholder="Search Items" />
                         </div>
                     </div>
                    {!addItem ?  <div className='justify-content-between d-flex m-2'>
@@ -221,7 +245,9 @@ function EditMenu() {
                                                         Edit Category
                                                         </h6>
                                                     {data?.items?.map((item, ind) => {
-                                                       
+                                                       if(searchText?.length && !searchedItems?.includes(item?.id)){
+                                                           return null
+                                                       }
                                                         return(
                                                         <div
                                                             className={`${ind === selectedItem?.iIdx && i === selectedItem?.cIdx ? 'orderin-selected' : 'orderin-bx'} d-flex align-items-center justify-content-between`}

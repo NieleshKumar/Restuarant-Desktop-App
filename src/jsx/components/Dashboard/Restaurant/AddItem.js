@@ -577,7 +577,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                     Add Variations
                 </Button>
                 <hr />
-                <h5 className="modal-title mb-2" id="exampleModalLabel" >Ingredients</h5>
+                <h4 className="modal-title mb-2" id="exampleModalLabel" >Ingredients</h4>
                 {data?.ingredientGroups?.map((group, groupIndex) => {
                     return (
                         <IngredientGroup
@@ -598,7 +598,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                     Add Ingredients group
                 </Button>
                 <hr />
-                <h5 className="modal-title mb-2" id="exampleModalLabel" >Combos</h5>
+                <h4 className="modal-title mb-2" id="exampleModalLabel" >Combos</h4>
                 {data?.comboGroups?.map((group, groupIndex) => {
                     return (
                         <IngredientGroup
