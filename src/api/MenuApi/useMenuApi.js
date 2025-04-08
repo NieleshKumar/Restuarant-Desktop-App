@@ -146,7 +146,7 @@ export default function useMenuApi() {
         }
     }
 
-    const updateItem = async (cIndex, iIndex, itemInfo, itemId) => {
+    const updateItem = async (cIndex, iIndex, itemInfo, itemId, newCIndex) => {
         setSavingMenu(true)
         let restInfo = userData?.restaurantLogin
 
@@ -191,7 +191,8 @@ export default function useMenuApi() {
                 "type": "item",
                 "data": {
                     "id": restaurantId,
-                    "cIndex": cIndex,
+                    "cIndex": newCIndex,
+                    "oldCIndex": cIndex,
                     "iIndex": iIndex,
                     "itemInfo" : itemInfo
                 }
@@ -202,7 +203,24 @@ export default function useMenuApi() {
             // let res = {status: 200}
 
             let tempMenu = [...menu]
-            tempMenu[cIndex]['items'][iIndex]['itemData'] = itemInfo
+
+            if(cIndex !== newCIndex && cIndex !== null){
+                delete tempMenu[cIndex]['items'][iIndex]
+                tempMenu[cIndex]['items'] = tempMenu[cIndex]['items']?.filter(item => item !== null)
+
+                let cItems = tempMenu[newCIndex]?.['items'] ?? []
+                cItems.push({
+                    id: itemId,
+                    available: true,
+                    'itemData' : itemInfo
+                })
+                tempMenu[newCIndex]['items'] = cItems
+
+            }else{
+
+                tempMenu[cIndex]['items'][iIndex]['itemData'] = itemInfo
+            }
+
             setMenu([...tempMenu])
             secureLocalStorage.setItem('menu',JSON.stringify(tempMenu))
             setSavingMenu(false)

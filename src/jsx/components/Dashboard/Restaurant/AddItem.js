@@ -35,6 +35,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
     const [showBottomSheet, setShowBottomSheet] = useState(false)
     const [dialogTitle, setDialogTitle] = useState(null)
     const [saving, setSaving] = useState(false)
+    const [newCIndex, setNewCIndex] = useState(cIndex)
     const categories = menu?.map(category => category?.name)
     const foodTypes = ['VEG', 'NON-VEG', 'EGG']
     // const foodColors = [colors.veg, colors.nonveg, colors.egg]
@@ -72,7 +73,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
         const dataValid = validateItemData(data)
         if (dataValid?.valid) {
             setSaving(true)
-            updateMenuItem(cIndex ?? data?.["Category"], iIndex, data)
+            updateMenuItem(cIndex ?? data?.["Category"], iIndex, data, itemId, newCIndex)
                 .then(res => {
                     setItemUpdated(false)
                     // res ? alert("Menu updated Sucessfully") : alert(updateFailedMsg)
@@ -345,7 +346,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                             menu?.map((category, cIdx) => {
                                 return (
 
-                                    <Dropdown.Item eventKey={cIdx} key={`cdropdown-${cIdx}`} href="#" >{category?.name}</Dropdown.Item>
+                                    <Dropdown.Item eventKey={cIdx} key={`cdropdown-${cIdx}`} onClick={() => setNewCIndex(cIdx)} href="#" >{category?.name}</Dropdown.Item>
                                 )
                             })
                         }
@@ -492,7 +493,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                     </label>
                 </div>
                 {
-                    data?.timeSlot?.length ? data?.timeSlot?.map((slot, index) => {
+                    !data?.availabeAllDay && data?.timeSlot?.length ? data?.timeSlot?.map((slot, index) => {
                         return (
                             
                             <div className='d-flex justify-content-between' key={`time-${index}`}>
@@ -539,12 +540,12 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                             </div>
                         )
                     }) : null}
-                <Button className=" mt-4 me-2 mb-2 align-self-end" variant="info" onClick={addTimeSlot}>
+                {!data?.availabeAllDay ? <Button className=" mt-4 me-2 mb-2 align-self-end" variant="info" onClick={addTimeSlot}>
                     <span className="btn-icon-start text-info">
                         <i className="fa fa-plus color-info" />
                     </span>
                     Add Slot
-                </Button>
+                </Button> : null}
                 <hr />
                 <h5 className="modal-title mb-2" id="exampleModalLabel" >Variations</h5>
                 {data?.variant?.length
