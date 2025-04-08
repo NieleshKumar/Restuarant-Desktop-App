@@ -37,6 +37,8 @@ const useApiClient = () => {
               'Pragma': 'no-cache'
           } : {
             Authorization: userData?.authToken,
+            'Cache-Control': 'no-cache',
+              'Pragma': 'no-cache'
         }      
           });
           

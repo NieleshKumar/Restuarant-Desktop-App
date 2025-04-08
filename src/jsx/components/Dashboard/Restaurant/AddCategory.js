@@ -4,22 +4,24 @@ import { useMenuContext } from '../../../../context/menu'
 
 export default function AddCategory() {
     const {
-        showCategoryDialog,
-        editedCatgeory,
+        editedCatgeory, 
         setEditedCatgeory,
         setShowCategoryDialog,
         handleUpdateCategories,
-        handleDeleteCategory
+        handleDeleteCategory,
+        savingMenu,
+        showCategoryDialog
     } = useMenuContext()
     const add = editedCatgeory?.type === 'add'
-    // const [value, setValue] = useState(editedCatgeory?.value)
+    const [value, setValue] = useState(editedCatgeory?.value)
 
     const handleChange = (text) => {
-        setEditedCatgeory({ ...editedCatgeory, value: text })
-        // setValue(text)
+        setEditedCatgeory({...editedCatgeory, value: text})
+        setValue(text)
     }
 
     const handleSave = () => {
+        if(savingMenu)return
         handleUpdateCategories()
     }
     const handleCancel = () => {

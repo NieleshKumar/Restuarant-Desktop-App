@@ -100,7 +100,7 @@ export default function useMenuApi() {
         setSavingMenu(true)
         try {
             // let updatedMenuItems = getMenuChanges(initialMenu, menu)
-            let updatedMenuItems = Object.keys(menuChanges)?.map(key => {return { itemId: key, available: menuChanges[key] }})
+            let updatedMenuItems = Object.keys(menuChanges ?? {})?.map(key => {return { itemId: key, available: menuChanges[key] }})
             // let updatedMenuItems = menuChanges
             // check above to send only the changes menu, it is sending all items in second attempt
             let res = await WorkerClient.post('/business/updateMenu', {
@@ -110,11 +110,13 @@ export default function useMenuApi() {
                     menu: menu
                 }
             })
-            let resServer = await ApiClient.post('/business/updateMenu', {
-                resId : restaurantId,
-                changes : updatedMenuItems
-                }
-            )
+            if(updatedMenuItems?.length){
+                let resServer = await ApiClient.post('/business/updateMenu', {
+                    resId : restaurantId,
+                    changes : updatedMenuItems
+                    }
+                )
+            }
             secureLocalStorage.setItem('menu',JSON.stringify(menu))
             setSavingMenu(false)
             checkMenuUpdate(null, true)
@@ -126,7 +128,7 @@ export default function useMenuApi() {
             return res?.status === 200
         } catch (error) {
             console.log(error)
-            swal("Failed to Save", 'error' )
+            swal("Failed to Save","Menu has not been saved", 'error' )
             setSavingMenu(false)
             setNeedToUpdateMenu(false)
             return false
@@ -372,7 +374,7 @@ export default function useMenuApi() {
             let storedMenuVersion = secureLocalStorage.getItem('menuVersion')
             if(!storedData?.length || apiCall || !storedMenuVersion ||  storedMenuVersion != userData?.restaurantLogin?.menuVersion){
 
-                const data = await axios.get(getMenuUrl(restaurantId))
+                const data = await ApiClient.get(getMenuUrl(restaurantId))
                 storedData = data?.data?.menu?.length ? data.data.menu : []
                 // let imagesData = await ApiClient.get(getImagesUrl(restaurantId))
                 // imagesData = imagesData?.data ?? {}

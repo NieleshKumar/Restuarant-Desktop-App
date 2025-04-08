@@ -409,11 +409,11 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                                         className="mt-1 mb-2"
                                         value={0}
                                     >
-                                        GST %
+                                        {data?.gst === 0  || data?.gst ? `${data?.gst} %` : "GST %"}
                                     </Dropdown.Toggle>
                                     <Dropdown.Menu>
                                         {
-                                            gstSlabs?.map((gst, ind) => <Dropdown.Item key={`gst-${ind}`} href="#">{gst}%</Dropdown.Item>)
+                                            gstSlabs?.map((gst, ind) => <Dropdown.Item key={`gst-${ind}`} onClick={() => handleChange('gst')(gst)} href="#">{gst}%</Dropdown.Item>)
                                         }
                                     </Dropdown.Menu>
                                 </Dropdown>
@@ -488,7 +488,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                             checked={data?.availabeAllDay}
                             onChange={() => handleChange('availabeAllDay')(!data?.availabeAllDay)}
                         />
-                        Availble All day
+                        Available All day
                     </label>
                 </div>
                 {
