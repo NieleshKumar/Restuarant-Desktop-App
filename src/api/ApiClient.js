@@ -33,12 +33,12 @@ const useApiClient = () => {
             headers: allowCors ? {
               // "Access-Control-Allow-Origin": "*",
               Authorization: userData?.authToken,
-              // 'Cache-Control': 'no-cache',
-              // 'Pragma': 'no-cache'
+              'Cache-Control': 'no-cache',
+              'Pragma': 'no-cache'
           } : {
             Authorization: userData?.authToken,
-            // 'Cache-Control': 'no-cache',
-            //   'Pragma': 'no-cache'
+            'Cache-Control': 'no-cache',
+              'Pragma': 'no-cache'
         }      
           });
           
