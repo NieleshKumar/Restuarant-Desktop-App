@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 
 /// React router dom
 import {  Routes, Route, Outlet, useLocation  } from "react-router-dom";
@@ -293,7 +293,8 @@ const {userData, setUserData} = useAuthContext()
 const {
   getChatImage
 } = useChatScreen()
-
+  const audioRef = useRef(new Audio('./IncomingOrder.mp3'));
+  const channelRef = useRef(null);
 
 const updateChat = async({messages = [], orderId}) => {
 if (!orderId || !messages?.length) return;
@@ -391,6 +392,67 @@ const handleIncomingMessage = (remoteMessage) => {
 }
 
 
+const showNotification = async (message) => {
+  // Check if browser supports notifications
+  if (!("Notification" in window)) {
+    console.log("This browser does not support notifications");
+    return;
+  }
+
+  let notification = null
+
+  // Check notification permission
+  if (Notification.permission === "granted") {
+    notification = new Notification("New Order", {
+      body: message,
+      icon: "/mainLogo.png", // Add your icon path,
+      // requireInteraction: true
+      requireInteraction: true
+    });
+  } else if (Notification.permission !== "denied") {
+    // Request permission
+    const permission = await Notification.requestPermission();
+    if (permission === "granted") {
+      notification = new Notification("New Order", {
+        body: message,
+        icon: "/mainLogo.png", // Add your icon path
+        requireInteraction: true
+      });
+    }
+  }
+
+  // When user clicks on the notification
+  notification.onclick = (event) => {
+    // console.log('close')
+    event.preventDefault(); // Prevent the browser from focusing the Notification's default action
+    window.focus(); // Focus the current tab
+    notification.close(); // Close the notification manually
+  };
+}  
+
+useEffect(() => {
+  // Setup BroadcastChannel
+  const channel = new BroadcastChannel('order-updates');
+  channelRef.current = channel;
+  channel.onmessage = async (event) => {
+    console.log('Received message from BroadcastChannel:', event.data);
+    showNotification()
+
+    if (event.data && event.data.type === 'NEW_ORDER') {
+      try {
+        audioRef.current.loop = true
+        await audioRef.current.play();
+      } catch (err) {
+        console.error('Audio playback failed:', err);
+      }
+    }
+  };
+
+  return () => {
+    channel.close(); // Always close when unmounting
+  };
+}, []);
+
 
   useEffect(() => {
     const unSubscribe = onMessage(messaging, (remoteMessage) => {
@@ -406,7 +468,8 @@ const handleIncomingMessage = (remoteMessage) => {
   },[data])
   
 
-  const handleFocus =() => {
+  const handleFocus =async () => {
+    await audioRef.current.pause()
     getFirstMessage().then(message => {
       if(message){
 
