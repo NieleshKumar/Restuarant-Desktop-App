@@ -152,7 +152,7 @@ export default function OrderDetails({
                                         {
                                             billBreakDown?.map((billObject, idx) => {
                                                 return (
-                                                    <div className="d-flex align-items-center mb-4">
+                                                    <div key={`billBreakDown-${idx}`} className="d-flex align-items-center mb-4">
 
                                                         <div>
                                                             <p className="font-w600 text-nowrap mb-0"><Link to={"#"}>{Object.keys(billObject)?.[0]}</Link></p>
@@ -259,7 +259,7 @@ export default function OrderDetails({
                                 }
 
 
-                                {selectedOrder?.orderStatus === "PENDING"? <Link to={"#"} onClick={() => setOverlayVisible(true)} className="btn btn-primary">Accept Order</Link> : null}
+                                {selectedOrder?.orderStatus === "PENDING"? <Link to={"#"} onClick={() => setShowAcceptOrderModal(true)} className="btn btn-primary">Accept Order</Link> : null}
                                 {orderData?.isAccepted && !orderData?.isPrepared && !orderInvalid  ? <Link to={"#"} onClick={() => orderPrepared(selectedOrder)} 
                                 className={`btn ${(orderData?.isAccepted && !orderData?.isPrepared && !orderInvalid && !orderData?.riderUnavailable) ? "btn-primary": "btn-disabled"}`}>
                                 { loadingPrepared ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> : "Order Prepared" }
