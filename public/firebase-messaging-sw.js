@@ -68,7 +68,7 @@ messaging.onBackgroundMessage((payload) => {
   //   // sound: '/IncomingOrder.mp3' // Custom sound (if supported)
   // };
 
-  self.registration.showNotification(notificationTitle, notificationOptions);
+  // self.registration.showNotification(notificationTitle, notificationOptions);
 
 
 });

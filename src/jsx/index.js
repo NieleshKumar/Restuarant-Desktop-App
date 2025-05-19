@@ -126,11 +126,12 @@ import { onMessage } from "firebase/messaging";
 import { messaging } from "../firebase";
 import { useRestaurantContext } from "../context/restaurant";
 import { deleteMessage, displayNotification, getFirstMessage, parseFCMMessage, retrieveMessages } from "../utilities/commonUtilities";
-import { INFO_MESSAGE, ORDER_CHAT, ORDER_STATUS, orderConstants } from "../utilities/constants";
+import { INFO_MESSAGE, ORDER_CHAT, ORDER_STATUS, orderConstants, orderInfoUrl } from "../utilities/constants";
 import secureLocalStorage from "react-secure-storage";
 import { useAuthContext } from "../context/auth";
 import { useChatScreen } from "../api/useChatScreen";
 import Message from "./components/Dashboard/Message";
+import axios from "axios";
 
 
 
@@ -367,18 +368,23 @@ const handleOrderChat =  async (remoteMessage)  => {
   }
 
 
-const handleIncomingMessage = (remoteMessage) => {
+const handleIncomingMessage = async (remoteMessage) => {
   const messageData = parseFCMMessage(remoteMessage)
       if(messageData?.notificationType === orderConstants.INCOMINGORDER){
         let tempData = secureLocalStorage.getItem('allOrders')
+        let token = messageData?.incomingData?.data?.token
+        let orderId = messageData?.incomingData?.data?.id
+        let resp = await axios.get(`${orderInfoUrl}/${orderId}`,{headers: {Authorization: token}})
+        
+        if(resp.status !== 200){return}
         tempData = JSON.parse(tempData)
         if(tempData?.restaurantOrders?.length){'infoMessage',
-          tempData?.restaurantOrders?.push(messageData?.incomingData?.data?.data)
+          tempData?.restaurantOrders?.push(resp?.data?.order)
         }else{
-          tempData = {...tempData, restaurantOrders: [messageData?.incomingData?.data?.data]}
+          tempData = {...tempData, restaurantOrders: [resp?.data?.order]}
         }
         setData(tempData)
-        setSelectedOrder(messageData?.incomingData?.data?.data)
+        setSelectedOrder(resp?.data?.order)
         setShowIncomingOrderModal(true)
       }else if(messageData?.notificationType === ORDER_STATUS){
         handleOrderStatus(messageData)

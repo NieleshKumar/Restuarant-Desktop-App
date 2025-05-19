@@ -365,3 +365,5 @@ export const baseItemData = {
     "image": "",
     "imageAsset": null
   }
+
+  export const orderInfoUrl = `${BASE_URL}orders/orderInfo`
