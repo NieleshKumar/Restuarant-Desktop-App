@@ -174,6 +174,20 @@ const Provider = props => {
      })
   }
 
+  const getOrderInfo = async (orderId) => {
+    setLoading(true)
+    return new Promise((resolve, reject) => {
+      ApiClient.get(`orders/orderInfo/${orderId}`)
+      .then(res => {
+        resolve(res?.data?.order)
+        setLoading(false)
+      }).catch(err => {
+        reject(err)
+        setLoading(false)
+      })
+    })
+  }
+
 
   useEffect(() => {
     if(userData){
@@ -345,7 +359,8 @@ const Provider = props => {
         changeViewOnlyMode,
         chatMessages,
         setChatMessages,
-        fetchOrderInfo
+        fetchOrderInfo,
+        getOrderInfo
       }}>
       {props.children}
     </Context.Provider>

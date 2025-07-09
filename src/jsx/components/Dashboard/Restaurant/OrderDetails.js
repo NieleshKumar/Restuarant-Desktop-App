@@ -16,6 +16,7 @@ import useRefundOrder from '../../../../api/useRefundOrder';
 import { Restaurant } from '../../../../context';
 import swal from 'sweetalert';
 import { roundNumber, spaces } from '../../../../utilities/commonUtilities';
+import { toast } from 'react-toastify';
 
 export default function OrderDetails({
     orderPrepared = () => null,
@@ -25,6 +26,7 @@ export default function OrderDetails({
 }) {
 
     const {
+        loading,
         selectedOrder,
         setSelectedOrder,
         showIncomingOrderModal,
@@ -42,9 +44,13 @@ export default function OrderDetails({
         refundAmount,
         setRefundAmount,
         showAcceptOrderModal,
-        setShowAcceptOrderModal
+        setShowAcceptOrderModal,
+        getOrderInfo,
+        data, 
+        setData,
     } = useContext(Restaurant.Context)
 
+    const refreshing = loading
     const {
         acceptOrder,
         error: acceptError,
@@ -68,12 +74,34 @@ export default function OrderDetails({
         { "CGST": selectedOrder?.billBreakDown?.gst?.CGST ?? 0 },
         { "SGST": selectedOrder?.billBreakDown?.gst?.SGST ?? 0 }
     ]
+
+    const refreshOrder = () => {
+        getOrderInfo(orderData?._id ?? _id).then(res => {
+          let tempRestOrders = data?.restaurantOrders
+          let orderIndex = tempRestOrders.findIndex(o => o._id === orderData?._id)
+          if(orderIndex !== -1){
+            tempRestOrders[orderIndex] = res
+          }else{
+            tempRestOrders.push(res)
+          }
+          setData({ ...data, restaurantOrders: tempRestOrders })
+          setSelectedOrder(res)
+          toast("Order data updated",{type: "success", autoClose: true})
+        })
+      }
+
     return (
         <div className="col-xl-8">
                         <div className="card border-0">
                             <h4 className="cate-title mb-sm-3 mb-2 mt-xl-0 mt-3">Order Details</h4>
                             <div className="card h-auto">
                                 <div className="card-body">
+                                    <Button className="me-2 mb-2 align-self-end" variant="info" disabled={refreshing} onClick={refreshOrder}>
+                                        <span className="btn-icon-start text-info">
+                                            {refreshing ? <i className="fa fa-save color-save" /> : <i className="fa fa-refresh color-info" />}
+                                        </span>
+                                        {refreshing ? "Refreshing" : "Refresh Order" }
+                                    </Button>
                                 {orderData?.riderUnavailable ?
                                     <div className="mb-4 align-items-center justify-content-center" style={{textAlign: 'center'}}>
                                         <span className="font-w600 fs-5 text-red" style={{alignSelf: 'center'}}> &#9888; Rider unavailable. Please do not cook until rider is found</span>
