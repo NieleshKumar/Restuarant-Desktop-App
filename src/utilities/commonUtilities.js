@@ -559,6 +559,14 @@ export const getBaseItemData = (online) => {
   }
 }
 
+export const getBaseItemDataCategory = (online, category) => {
+  return {
+    ...baseItemData,
+    Category: category,
+    resAvailable: online
+  }
+}
+
 export const getOrderChatList = (liveOrders = [], chatOrders = []) => {
   let ordersChatList = []
   let addedOrders = []
@@ -653,3 +661,5 @@ export async function displayNotification(remoteMessage = null, callback = () =>
     progress: undefined,
   })
 }
+
+export const deepClone = obj => JSON.parse(JSON.stringify(obj))

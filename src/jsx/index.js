@@ -374,9 +374,16 @@ const handleIncomingMessage = async (remoteMessage) => {
         let tempData = secureLocalStorage.getItem('allOrders')
         let token = messageData?.incomingData?.data?.token
         let orderId = messageData?.incomingData?.data?.id
-        let resp = await axios.get(`${orderInfoUrl}/${orderId}`,{headers: {Authorization: token}})
-        
-        if(resp.status !== 200){return}
+        let resp = null
+        try {
+          
+          resp = await axios.get(`${orderInfoUrl}/${orderId}`,{headers: {Authorization: token}})
+        } catch (error) {
+          console.log(remoteMessage?.id)
+          deleteMessage(remoteMessage?.id)
+          return
+        }
+        if(resp?.status !== 200){return}
         tempData = JSON.parse(tempData)
         if(tempData?.restaurantOrders?.length){'infoMessage',
           tempData?.restaurantOrders?.push(resp?.data?.order)
@@ -478,7 +485,6 @@ useEffect(() => {
     await audioRef.current.pause()
     getFirstMessage().then(message => {
       if(message){
-
         handleIncomingMessage(message)
       }
     })

@@ -3,7 +3,7 @@ import { Button, Col, Container, Dropdown, ListGroup, Modal } from 'react-bootst
 import { useMenuContext } from '../../../../context/menu'
 import useMenuApi from '../../../../api/MenuApi/useMenuApi'
 import { baseItemData, valueToLabel } from '../../../../utilities/constants'
-import validateItemData, { formatTimeString, getBase64Image, hasValue } from '../../../../utilities/commonUtilities'
+import validateItemData, { deepClone, formatTimeString, getBase64Image, getBaseItemData, getBaseItemDataCategory, hasValue } from '../../../../utilities/commonUtilities'
 // import TimePicker from 'react-time-picker/dist/TimePicker'
 // import TimePicker from '@ashwinthomas/react-time-picker-dropdown';
 import TimePicker from 'react-bootstrap-time-picker';
@@ -20,10 +20,14 @@ import CustomVariation from './CustomVariation'
 export default function AddItem({ iIndex = null, cIndex = null, itemId = null }) {
     const gstSlabs = [0, 5, 12, 18, 28]
     const { menu, setMenu, savingMenu, itemUpdated, setItemUpdated } = useMenuContext()
-    const [data, setData] = useState(
-        cIndex !== null && iIndex !== null ? menu?.[cIndex]?.['items']?.[iIndex]?.itemData : baseItemData
+    const [data, setData] = React.useState(
+        cIndex !== null && iIndex !== null ? 
+        menu?.[cIndex]?.['items']?.[iIndex]?.itemData : 
+        cIndex ? deepClone(getBaseItemDataCategory(online, cIndex)):
+        deepClone(getBaseItemData(online))
+        // baseItemData
     )
-    const originalData = cIndex !== null && iIndex !== null ? menu?.[cIndex]?.['items']?.[iIndex]?.itemData : baseItemData
+    const originalData = cIndex !== null && iIndex !== null ? deepClone(menu?.[cIndex]?.['items']?.[iIndex]?.itemData ?? {}) : deepClone(baseItemData)
     const { addItem, updateItem, deleteItem } = useMenuApi()
     const [showTimeDialog, setShowTimeDialog] = useState(false)
     const refRBSheet = useRef();
@@ -158,7 +162,7 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
     }
 
     const handleSlotTimeChange = (type, e, index) => {
-        const value = formatTimeString(e)
+        const value = e / 60
         setClockIndex({
             type: null,
             index: null
@@ -504,8 +508,8 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                                             <div className="col-md-6 col-xl-3 col-xxl-6 mb-6">
                                                 <div className="color-time-picker style-1" style={{width: '10rem'}}>
                                                     <TimePicker 
-                                                        value={ timeToInt(slot?.from ?? "00:00"  )} 
-                                                        onChange={(time) => handleSlotTimeChange('from', timeFromInt(time), index)}
+                                                        value={ slot?.from * 60} 
+                                                        onChange={(time) => handleSlotTimeChange('from', time, index)}
                                                         />
                                                 </div>
                                             </div>
@@ -518,8 +522,8 @@ export default function AddItem({ iIndex = null, cIndex = null, itemId = null })
                                                 <div className="color-time-picker style-1" style={{width: '10rem'}}>
                                                     {/* <TimePicker value={slot?.to ?? new Date()} format={"HH:m a"} onChange={e => handleSlotTimeChange('to', e, index)} /> */}
                                                     <TimePicker 
-                                                        value={ timeToInt(slot?.to ?? "00:00" )} 
-                                                        onChange={(time) => handleSlotTimeChange('to', timeFromInt(time), index)}
+                                                        value={ slot?.to * 60} 
+                                                        onChange={(time) => handleSlotTimeChange('to', time, index)}
                                                         />
                                                 </div>
                                             </div>

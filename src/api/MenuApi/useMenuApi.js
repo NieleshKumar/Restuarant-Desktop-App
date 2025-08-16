@@ -401,7 +401,7 @@ export default function useMenuApi() {
                 secureLocalStorage.setItem('menuVersion', `${userData?.restaurantLogin?.menuVersion}`)
                 secureLocalStorage.setItem('menu',JSON.stringify(storedData))
             }else{
-                console.log('local call')
+                // console.log('local call')
                 storedData = JSON.parse(storedData)
             }
             setMenu(storedData)
