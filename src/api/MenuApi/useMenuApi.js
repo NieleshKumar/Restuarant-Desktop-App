@@ -392,11 +392,12 @@ export default function useMenuApi() {
             let storedMenuVersion = secureLocalStorage.getItem('menuVersion')
             if(!storedData?.length || apiCall || !storedMenuVersion ||  storedMenuVersion != userData?.restaurantLogin?.menuVersion){
 
-                const data = await ApiClient.get(getMenuUrl(restaurantId))
+                const data = await axios.get(getMenuUrl(restaurantId))
+                // console.log('from api')
                 storedData = data?.data?.menu?.length ? data.data.menu : []
-                // let imagesData = await ApiClient.get(getImagesUrl(restaurantId))
-                // imagesData = imagesData?.data ?? {}
-                // storedData = menu
+                let imagesData = await ApiClient.get(getImagesUrl(restaurantId))
+                imagesData = imagesData?.data ?? {}
+                storedData = menuToImageMapper(storedData, imagesData)
 
                 secureLocalStorage.setItem('menuVersion', `${userData?.restaurantLogin?.menuVersion}`)
                 secureLocalStorage.setItem('menu',JSON.stringify(storedData))
