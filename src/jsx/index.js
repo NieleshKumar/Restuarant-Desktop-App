@@ -126,7 +126,7 @@ import { onMessage } from "firebase/messaging";
 import { messaging } from "../firebase";
 import { useRestaurantContext } from "../context/restaurant";
 import { deleteMessage, displayNotification, getFirstMessage, parseFCMMessage, retrieveMessages } from "../utilities/commonUtilities";
-import { INFO_MESSAGE, ORDER_CHAT, ORDER_STATUS, orderConstants, orderInfoUrl } from "../utilities/constants";
+import { DEVICE_UPDATE, INFO_MESSAGE, ORDER_CHAT, ORDER_STATUS, orderConstants, orderInfoUrl } from "../utilities/constants";
 import secureLocalStorage from "react-secure-storage";
 import { useAuthContext } from "../context/auth";
 import { useChatScreen } from "../api/useChatScreen";
@@ -367,6 +367,13 @@ const handleOrderChat =  async (remoteMessage)  => {
 
   }
 
+  const handleDeviceChange = (messageData={}) => {
+    let tempUser = { ...userData }
+    tempUser['restaurantLogin']['fcmToken'] = messageData?.data?.newToken
+    setUserData(tempUser)
+    secureLocalStorage.setItem('userData', JSON.stringify(tempUser))
+  }
+
 
 const handleIncomingMessage = async (remoteMessage) => {
   const messageData = parseFCMMessage(remoteMessage)
@@ -400,6 +407,9 @@ const handleIncomingMessage = async (remoteMessage) => {
          secureLocalStorage.setItem('infoMessage', JSON.stringify(data?.data))
       }else if(messageData?.notificationType === ORDER_CHAT){
         handleOrderChat(remoteMessage)
+      }else if(messageData?.notificationType === DEVICE_UPDATE){
+        handleDeviceChange(messageData)
+        displayNotification(remoteMessage)
       }
     deleteMessage(remoteMessage?.id)
 }

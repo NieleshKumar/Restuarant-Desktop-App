@@ -255,7 +255,10 @@ export const RIDER_REVIEW = "riderReview"
 export const ORDER_STATUS = "orderStatus"
 export const ORDER_DELAY = "orderDelay"
 export const ORDER_CHAT = 'orderChat'
-export const INFO_MESSAGE = 'infoMessage'
+export const INFO_MESSAGE = 'info'
+export const GENERAL = 'general'
+export const DEVICE_UPDATE = 'deviceChange'
+export const INCOMING_ORDER = "INCOMINGORDER"
 
 export const notificationRoutes = {
     [RUSH_HOUR] : 'RushhourRestaurant',
