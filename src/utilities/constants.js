@@ -259,6 +259,7 @@ export const INFO_MESSAGE = 'info'
 export const GENERAL = 'general'
 export const DEVICE_UPDATE = 'deviceChange'
 export const INCOMING_ORDER = "INCOMINGORDER"
+export const ORDER_ACCEPTED = "ACCEPTED"
 
 export const notificationRoutes = {
     [RUSH_HOUR] : 'RushhourRestaurant',

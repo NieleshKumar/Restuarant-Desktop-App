@@ -126,12 +126,13 @@ import { onMessage } from "firebase/messaging";
 import { messaging } from "../firebase";
 import { useRestaurantContext } from "../context/restaurant";
 import { deleteMessage, displayNotification, getFirstMessage, parseFCMMessage, retrieveMessages } from "../utilities/commonUtilities";
-import { DEVICE_UPDATE, INFO_MESSAGE, ORDER_CHAT, ORDER_STATUS, orderConstants, orderInfoUrl } from "../utilities/constants";
+import { DEVICE_UPDATE, INFO_MESSAGE, ORDER_ACCEPTED, ORDER_CHAT, ORDER_STATUS, orderConstants, orderInfoUrl } from "../utilities/constants";
 import secureLocalStorage from "react-secure-storage";
 import { useAuthContext } from "../context/auth";
 import { useChatScreen } from "../api/useChatScreen";
 import Message from "./components/Dashboard/Message";
 import axios from "axios";
+import swal from "sweetalert";
 
 
 
@@ -288,7 +289,9 @@ function MainLayout(){
     showIncomingOrderModal,
     setShowIncomingOrderModal,
     fetchOrderInfo,
-    setChatMessages
+    setChatMessages,
+    setPendingOrders,
+    pendingOrders,
 } = useRestaurantContext()
 const {userData, setUserData} = useAuthContext()
 const {
@@ -305,27 +308,79 @@ setChatMessages(prevMessages => ({
 }));
 }
 
+let notification = null
+
+const handleOrderAccepted = async (incomingData) => {
+  try {
+    let data = secureLocalStorage.getItem('restOrders')
+    data = data?.length ? JSON.parse(data) : {}
+    
+    let orderId = incomingData?.orderId
+    let tempData = {...data}
+    let order = tempData?.restaurantOrders?.find(order => order?._id === orderId)
+    
+    if(!order) return
+    let acceptedAt= incomingData?.data?.acceptedAt
+    let preparationTime = incomingData?.data?.preparationTime
+          let orderIndex = -1
+          tempData?.restaurantOrders?.forEach((element,idx) => {
+            if(element?._id === order?._id){
+              orderIndex = idx
+              tempData.restaurantOrders[idx] = {
+                ...tempData.restaurantOrders[idx],
+                orderStatus : "ACCEPTED",
+                isPending: false,
+                isAccepted: true,
+                acceptedAt,
+                preparationTime
+              }
+            }
+          });
+          if(orderIndex === -1){
+            tempData?.restaurantOrders?.push({
+              ...order,
+              acceptedAt,
+              orderStatus: "ACCEPTED",
+              isPending: false,
+              isAccepted: true,
+              preparationTime
+            })
+          }
+        
+          secureLocalStorage.setItem('orderData', JSON.stringify(pendingOrders?.filter(order => order?._id !== orderId)))
+          setPendingOrders(pendingOrders?.filter(order => order?._id !== orderId))
+          setData(tempData)
+  } catch (error) {
+    // console.log('error',error)
+  }
+}
 
 const handleOrderStatus = async (remoteMessage) => {
  let incomingData = JSON.parse(remoteMessage?.data?.data ?? "{}")
-  const orderId = incomingData?.orderId;
-  if (!orderId) return;
-  const orderIndex = data?.restaurantOrders?.findIndex(order => order?._id === orderId);
-  if (orderIndex < 0) return;
-  let newOrderData = await fetchOrderInfo(orderId)
-  if(!newOrderData){ return }
-  let tempRestaurantOrders = [...data?.restaurantOrders]
-  tempRestaurantOrders[orderIndex] = newOrderData?.order
-  let tempOrderData = { ...data }
-  tempOrderData.restaurantOrders = tempRestaurantOrders
-  setData(tempOrderData)
+ const orderId = incomingData?.orderId;
+ if(incomingData?.status === ORDER_ACCEPTED){
+   // get notifee and cancel notification
+   handleOrderAccepted(incomingData)
+   notification?.close(); // Close the notification manually
+   return
+ }
+ if (!orderId) return;
+ const orderIndex = data?.restaurantOrders?.findIndex(order => order?._id === orderId);
+ if (orderIndex < 0) return;
+ let newOrderData = await fetchOrderInfo(orderId)
+ if(!newOrderData){ return }
+ let tempRestaurantOrders = [...data?.restaurantOrders]
+ tempRestaurantOrders[orderIndex] = newOrderData?.order
+ let tempOrderData = { ...data }
+ tempOrderData.restaurantOrders = tempRestaurantOrders
+ setData(tempOrderData)
 
-  let tempUser = { ...userData }
-  tempUser['restaurantLogin']['chats'] = tempUser?.restaurantLogin?.chats?.map(order =>
-    order?._id === incomingData?.orderId ? { ...order, status: incomingData?.status } : order
-  );
-  setUserData(tempUser)
-  secureLocalStorage('userData', JSON.stringify(data))
+ let tempUser = { ...userData }
+ tempUser['restaurantLogin']['chats'] = tempUser?.restaurantLogin?.chats?.map(order =>
+   order?._id === incomingData?.orderId ? { ...order, status: incomingData?.status } : order
+ );
+ setUserData(tempUser)
+  secureLocalStorage.setItem('userData', JSON.stringify(data))
   displayNotification(remoteMessage)
 
 }
@@ -386,7 +441,6 @@ const handleIncomingMessage = async (remoteMessage) => {
           
           resp = await axios.get(`${orderInfoUrl}/${orderId}`,{headers: {Authorization: token}})
         } catch (error) {
-          console.log(remoteMessage?.id)
           deleteMessage(remoteMessage?.id)
           return
         }
@@ -418,11 +472,11 @@ const handleIncomingMessage = async (remoteMessage) => {
 const showNotification = async (message) => {
   // Check if browser supports notifications
   if (!("Notification" in window)) {
-    console.log("This browser does not support notifications");
+    swal("This browser does not support notifications", 'error');
     return;
   }
 
-  let notification = null
+  
 
   // Check notification permission
   if (Notification.permission === "granted") {

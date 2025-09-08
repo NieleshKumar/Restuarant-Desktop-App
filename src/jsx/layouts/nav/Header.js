@@ -19,6 +19,7 @@ import profile from "../../../images/banner-img/pic-1.png";
 import { useAuthContext } from "../../../context/auth";
 import { useRestaurantContext } from "../../../context/restaurant";
 import { setNextTimer } from "../../../utilities/commonUtilities";
+import swal from "sweetalert";
 
 const LocationIcon = <i className="fa-solid fa-location-dot mx-2 " />;
 
@@ -58,35 +59,62 @@ const Header = ({ onNote }) => {
 	const [timerId, setTimerId] = useState(null);
 	const [currentOrders, setCurrentOrders] = useState(data?.restaurantOrders)
 
+	let liveMode = userData?.restaurantLogin?.fcmToken?.includes(fcmToken)
+
 	
 
 	const handleViewOnly = () => {
-		swal({
-			title: "You are in View Only Mode?",
-			text:
-				"Do you want to receive orders on this device?",
-			icon: "warning",
-			buttons: true,
-			dangerMode: true,
-		}).then((res) => {
-			if (res) {
-				changeViewOnlyMode(true)
-			} else {
-			}
-		})
+		if (!online) {
+			swal({
+				title: "You are currently OFFLINE !",
+				text: "Please make restaurnat ONLINE to receive orders",
+				icon: "warning",
+				buttons: true,
+				dangerMode: true,
+			})
+		}
+		if (!liveMode) {
+			swal({
+				title: "You are in View Only Mode?",
+				text:
+					"Do you want to receive orders on this device?",
+				icon: "warning",
+				buttons: true,
+				dangerMode: true,
+			}).then((res) => {
+				if (res) {
+					changeViewOnlyMode('liveMode')
+				} else {
+				}
+			})
+		} else {
+			swal({
+				title: "You are in Live Mode?",
+				text:
+					"Do you want to stop receiving orders on this device?",
+				icon: "warning",
+				buttons: true,
+				dangerMode: true,
+			}).then((res) => {
+				if (res) {
+					changeViewOnlyMode('silentMode')
+				} else {
+				}
+			})
+		}
 	}
 	
 
 
     useEffect(() => {
         if(userData){
-                if(userData?.restaurantLogin?.fcmToken !== fcmToken){
+                if(!userData?.restaurantLogin?.fcmToken?.includes(fcmToken)){
                     handleViewOnly()
                 }
 
             
         }
-    },[userData])
+    },[])
 
 	// const handleSetData = (newOrders) => {
 	// 	setData({restaurantOrders: newOrders})
@@ -106,7 +134,6 @@ const Header = ({ onNote }) => {
 	// useEffect(() => {
 
 	// },[])
-
 
 	const handleStatusChange = (value) => {
 		if (value) {
@@ -224,7 +251,7 @@ const Header = ({ onNote }) => {
 									<label className="form-check-label" >{online ? "Online" : "Offline"}</label>
 								</div>
 							</div>
-							{userData?.restaurantLogin?.fcmToken !== fcmToken ? <div style={{
+							<div style={{
 								backgroundColor: 'white',
 								padding: '0.5rem',
 								paddingLeft: '1rem',
@@ -235,14 +262,18 @@ const Header = ({ onNote }) => {
 									<input className="form-check-input"
 										type="checkbox"
 										role="switch"
-										checked={userData?.restaurantLogin?.fcmToken !== fcmToken}
+										checked={userData?.restaurantLogin?.fcmToken?.includes(fcmToken)}
 										onChange={(e) => handleViewOnly(e.target.checked)}
 										color="red" style={{
 											// backgroundColor:'#20203c'
 										}} id="flexSwitchCheckDefault" />
-									<label className="form-check-label" >{online ? "View only" : "Live Mode"}</label>
+									<label className="form-check-label" >{
+										userData?.restaurantLogin?.fcmToken?.includes(fcmToken) ? 
+										"Live Mode":
+										"Silent Mode"
+									}</label>
 								</div>
-							</div> : null}
+							</div> 
 							<ul className="navbar-nav header-right">
 								<li>
 									<div className=" header-profile2 " style={{backgroundColor: 'white'}}>

@@ -258,17 +258,20 @@ const Provider = props => {
   }
 
   const changeViewOnlyMode = async (viewOnly) => {
-    ApiClient.put(`business/viewMode`,{
+    let route = viewOnly
+    ApiClient.put(`business/${route}`,{
       restId : restaurantId,
       fcmToken: fcmToken,
-      deviceType: 'web',
       viewOnly
     }).then(res => {
       let tempUser = {...userData}
-      tempUser['restaurantLogin']['fcmToken'] = fcmToken
+      let currentTokens = [...(tempUser?.restaurantLogin?.fcmToken ?? [])]
+      let newTokens = route === 'silentMode' ? currentTokens?.filter(token => token !== fcmToken) : [...currentTokens, fcmToken]
+      newTokens = Array.from(new Set(newTokens))
+      tempUser['restaurantLogin']['fcmToken'] = newTokens
       setUserData(tempUser)
       secureLocalStorage.setItem('userData', JSON.stringify(tempUser))
-      swal("You will receive orders on this device",{icon: 'success'})
+      swal(`You are now in ${route === 'silentMode' ? 'Silent Mode' : 'Live Mode'}`,{icon: 'success'})
       return true
     }).catch(err => {
       console.log(err)
