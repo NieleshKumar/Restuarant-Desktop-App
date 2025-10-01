@@ -96,7 +96,7 @@ export default class Example extends PureComponent {
           <Tooltip cursor={{ fill: "transparent" }} />
           <Bar
             dataKey="pv"
-            fill={this.props.color ? this.props.color : "#fc8019"}
+            fill={this.props.color ? this.props.color : "#6FCF97"}
             background={{ fill: "#eee" }}
           />
         </BarChart>

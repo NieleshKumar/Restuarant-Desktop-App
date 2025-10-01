@@ -26,7 +26,7 @@ class ApexLine3 extends React.Component {
 
         stroke: {
           width: [4],
-          colors: ["#fc8019"],
+          colors: ["#6FCF97"],
           curve: "straight",
         },
 
@@ -47,11 +47,11 @@ class ApexLine3 extends React.Component {
             "Dec",
           ],
         },
-        colors: ["#fc8019"],
+        colors: ["#6FCF97"],
         markers: {
           size: [6],
           strokeWidth: [4],
-          strokeColors: ["#fc8019"],
+          strokeColors: ["#6FCF97"],
           border: 0,
           colors: ["#fff"],
           hover: {

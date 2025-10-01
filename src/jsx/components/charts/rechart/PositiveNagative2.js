@@ -60,7 +60,7 @@ export default class NagetivePositive extends PureComponent {
           }}
         >
           <Bar dataKey="pv" fill="#709fba" />
-          <Bar dataKey="uv" fill="#fc8019" />
+          <Bar dataKey="uv" fill="#6FCF97" />
           <Bar dataKey="amt" fill="#5bcfc5" />
         </BarChart>
       </ResponsiveContainer>

@@ -19,7 +19,7 @@ class ApexPie4 extends React.Component {
         labels: ["VIP", "Reguler", "Exclusive", "Economic"],
         fill: {
           opacity: 1,
-          colors: ["#709fba", "#fc8019", "#44814e", "#3693ff"],
+          colors: ["#709fba", "#6FCF97", "#44814e", "#3693ff"],
         },
         stroke: {
           width: 0,

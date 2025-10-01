@@ -20,7 +20,7 @@ export const colors = {
     startColor: '#6FCF97',
     white: '#FFF',
     dimWhite: '#d0d0d0',
-    green: '#90EA93',
+    green: '#6FCF97',
     darkgreen: '#6FCF97',
     rounded: '#3E6F52',
     veg:'rgb(34,170,0)',
@@ -28,7 +28,7 @@ export const colors = {
     egg: 'rgb(240, 160, 73)',
     fire: '#ff9a00',
     black: '#000',
-    primary: '#FC8019',
+    primary: '#6FCF97',
     orderComplete: '#1DB20D',
     orderUncomplete: '#fe0000',
     lightGray: "#F5F5F8",
@@ -36,7 +36,7 @@ export const colors = {
     textErrorColor: '#FA7751',
     yellow: "#FFDE28",
     riderColor: '#4CC6FD',
-    restaurantColor: '#90EA93',
+    restaurantColor: '#6FCF97',
     supportColor: '#6646ee',
       customerColor: "#FF6C44", //orange
   }

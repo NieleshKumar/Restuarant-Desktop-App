@@ -27,7 +27,7 @@ class ApexRedialBar2 extends React.Component {
 
             track: {
               show: true,
-              background: "#fc8019",
+              background: "#6FCF97",
               strokeWidth: "10%",
               opacity: 1,
               margin: 18, // margin is in pixels
@@ -125,7 +125,7 @@ class ApexRedialBar2 extends React.Component {
           opacity: 1,
         },
 
-        colors: ["#fc8019", "#fc8019", "#fc8019"],
+        colors: ["#6FCF97", "#6FCF97", "#6FCF97"],
         labels: ["Ticket A", "Ticket B", "Ticket C"],
         legend: {
           fontSize: "14px",

@@ -51,7 +51,7 @@ class ApexBar3 extends React.Component {
             strokeWidth: 0,
             radius: 19,
             strokeColor: "#fff",
-            fillColors: ["#fc8019", "#709fba"],
+            fillColors: ["#6FCF97", "#709fba"],
             offsetX: 0,
             offsetY: 0,
           },
@@ -75,7 +75,7 @@ class ApexBar3 extends React.Component {
           categories: ["06", "07", "08", "09", "10"],
         },
         fill: {
-          colors: ["#fc8019", "#709fba"],
+          colors: ["#6FCF97", "#709fba"],
           opacity: 1,
         },
         tooltip: {

@@ -188,7 +188,7 @@ const Header = ({ onNote }) => {
 					<div className="container d-block my-0">
 						<div className="d-flex align-items-center justify-content-sm-between justify-content-end">
 							<div className="header-left">
-								<div className="nav-item d-flex align-items-center justify-content-center" style={{width: '39.875rem'}}>
+								<div className="nav-item d-flex align-items-center justify-content-center" style={{width: '30rem'}}>
 									<div style={{
 										alignItems: "center",
 										justifyContent: 'center',
@@ -211,7 +211,7 @@ const Header = ({ onNote }) => {
 											{userData?.restaurantLogin?.restaurantName}
 										</h3>
 									</div>
-									<div className="d-flex justify-content-center">
+									{/* <div className="d-flex justify-content-center">
 										<h6
 											title={userData?.restaurantLogin?.address}
 											style={
@@ -228,7 +228,7 @@ const Header = ({ onNote }) => {
 													textOverflow: 'ellipsis'
 												}}
 										>{userData?.restaurantLogin?.address?.slice(0,80)}...</h6>
-									</div>
+									</div> */}
 									</div>	
 								</div>
 							</div>
@@ -271,6 +271,29 @@ const Header = ({ onNote }) => {
 										userData?.restaurantLogin?.fcmToken?.includes(fcmToken) ? 
 										"Live Mode":
 										"Silent Mode"
+									}</label>
+								</div>
+							</div> 
+							<div style={{
+								backgroundColor: 'white',
+								padding: '0.5rem',
+								paddingLeft: '1rem',
+								paddingRight: '1rem',
+								borderRadius: '1rem',
+							}}>
+								<div className="form-check form-switch" >
+									<input className="form-check-input"
+										type="checkbox"
+										role="switch"
+										checked={userData?.restaurantLogin?.fcmToken?.includes(fcmToken)}
+										onChange={(e) => handleViewOnly(e.target.checked)}
+										color="red" style={{
+											// backgroundColor:'#20203c'
+										}} id="flexSwitchCheckDefault" />
+									<label className="form-check-label" >{
+										userData?.restaurantLogin?.fcmToken?.includes(fcmToken) ? 
+										"Auto accept":
+										""
 									}</label>
 								</div>
 							</div> 

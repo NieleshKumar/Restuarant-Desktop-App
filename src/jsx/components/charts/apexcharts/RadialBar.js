@@ -26,7 +26,7 @@ class ApexRedialBar extends React.Component {
               value: {
                 offsetY: 0,
                 fontSize: "34px",
-                color: "#fc8019",
+                color: "#6FCF97",
                 formatter: function (val) {
                   return val + "%";
                 },
@@ -36,7 +36,7 @@ class ApexRedialBar extends React.Component {
         },
         fill: {
           type: "gradient",
-          colors: "#fc8019",
+          colors: "#6FCF97",
           gradient: {
             shade: "dark",
             shadeIntensity: 0.15,
@@ -48,7 +48,7 @@ class ApexRedialBar extends React.Component {
         },
         stroke: {
           dashArray: 4,
-          colors: "#fc8019",
+          colors: "#6FCF97",
         },
         labels: [""],
       },

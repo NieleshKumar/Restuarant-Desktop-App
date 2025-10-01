@@ -29,7 +29,7 @@ class ApexBar2 extends React.Component {
             },
           },
         },
-        colors: ["#fc8019"],
+        colors: ["#6FCF97"],
         legend: {
           show: false,
           position: "top",

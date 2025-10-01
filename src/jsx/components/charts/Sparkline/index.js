@@ -28,7 +28,7 @@ function ChartSparkline() {
             </Card.Header>
             <Card.Body>
               <Sparklines data={sampleData}>
-                <SparklinesLine color="#fc8019" />
+                <SparklinesLine color="#6FCF97" />
               </Sparklines>
             </Card.Body>
           </Card>
@@ -41,8 +41,8 @@ function ChartSparkline() {
             </Card.Header>
             <Card.Body>
               <Sparklines data={sampleData}>
-                <SparklinesLine color="#fc8019"  />
-                <SparklinesReferenceLine type="mean" color="#fc8019 "/>
+                <SparklinesLine color="#6FCF97"  />
+                <SparklinesReferenceLine type="mean" color="#6FCF97 "/>
               </Sparklines>
             </Card.Body>
           </Card>
@@ -55,7 +55,7 @@ function ChartSparkline() {
             </Card.Header>
             <Card.Body>
               <Sparklines data={sampleData}>
-                <SparklinesLine color="#fc8019"  style={{ fill: "none" }} />
+                <SparklinesLine color="#6FCF97"  style={{ fill: "none" }} />
                 <SparklinesSpots />
               </Sparklines>
             </Card.Body>
@@ -69,8 +69,8 @@ function ChartSparkline() {
             </Card.Header>
             <Card.Body>
               <Sparklines data={sampleData}>
-                <SparklinesLine color="#fc8019 " />
-                <SparklinesSpots style={{ fill: "#fc8019 " }} />
+                <SparklinesLine color="#6FCF97 " />
+                <SparklinesSpots style={{ fill: "#6FCF97 " }} />
               </Sparklines>
             </Card.Body>
           </Card>
@@ -82,7 +82,7 @@ function ChartSparkline() {
             </Card.Header>
             <Card.Body>
               <Sparklines data={sampleData} >
-				<SparklinesBars style={{ fill: '#fc8019', fillOpacity: ".6" }} />
+				<SparklinesBars style={{ fill: '#6FCF97', fillOpacity: ".6" }} />
 				<SparklinesReferenceLine />
 			</Sparklines>
             </Card.Body>
@@ -99,14 +99,14 @@ function ChartSparkline() {
                 <SparklinesLine
                   style={{
                     strokeWidth: 3,
-                    stroke: "#fc8019",
+                    stroke: "#6FCF97",
                     fill: "none",
                   }}
                 />
                 <SparklinesSpots
                   size={4}
                   style={{
-                    stroke: "#fc8019",
+                    stroke: "#6FCF97",
                     strokeWidth: 3,
                     fill: "white",
                   }}
@@ -125,7 +125,7 @@ function ChartSparkline() {
               <Sparklines
                 data={[ 20, 30,30,  42, 43, 20, 21, 32, 30, 43, 23, 30, 65, 43, 30, 24, 54,]}
               >
-                <SparklinesBars style={{ fill: "#fc8019" }} />
+                <SparklinesBars style={{ fill: "#6FCF97" }} />
               </Sparklines>
             </Card.Body>
           </Card>

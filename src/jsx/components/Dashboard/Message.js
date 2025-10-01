@@ -26,7 +26,7 @@ function MessageBox1({order}){
                     <div className="name" style={{display: 'flex'}}>
                     <h4 className="name mb-2">{order?.name?.slice(0, -4)}</h4>
                     <h4 style={{
-                        backgroundColor: "#FC8019",
+                        backgroundColor: "#6FCF97",
                         color: 'white',
                         marginLeft: '0.2rem',
                         marginTop: '-0.2rem',
@@ -54,7 +54,7 @@ function MessageBox2({order}){
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                     <h4 className="font-w500">Order #{order?.orderId ? `${order?.orderId}`?.slice(0, -4) : ''}</h4>
                     <h4 style={{
-                        backgroundColor: "#FC8019",
+                        backgroundColor: "#6FCF97",
                         color: 'white',
                         marginLeft: '0.1rem',
                         padding: '0.2rem',
@@ -111,7 +111,7 @@ function Message(){
                                 <span className="input-group-text">
                                     <Link to={"#"}>
                                         <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M27.414 24.586L22.337 19.509C23.386 17.928 24 16.035 24 14C24 8.486 19.514 4 14 4C8.486 4 4 8.486 4 14C4 19.514 8.486 24 14 24C16.035 24 17.928 23.386 19.509 22.337L24.586 27.414C25.366 28.195 26.634 28.195 27.414 27.414C28.195 26.633 28.195 25.367 27.414 24.586ZM7 14C7 10.14 10.14 7 14 7C17.86 7 21 10.14 21 14C21 17.86 17.86 21 14 21C10.14 21 7 17.86 7 14Z" fill="#FC8019"/>
+                                            <path d="M27.414 24.586L22.337 19.509C23.386 17.928 24 16.035 24 14C24 8.486 19.514 4 14 4C8.486 4 4 8.486 4 14C4 19.514 8.486 24 14 24C16.035 24 17.928 23.386 19.509 22.337L24.586 27.414C25.366 28.195 26.634 28.195 27.414 27.414C28.195 26.633 28.195 25.367 27.414 24.586ZM7 14C7 10.14 10.14 7 14 7C17.86 7 21 10.14 21 14C21 17.86 17.86 21 14 21C10.14 21 7 17.86 7 14Z" fill="#6FCF97"/>
                                         </svg>
                                     </Link>
                                 </span>

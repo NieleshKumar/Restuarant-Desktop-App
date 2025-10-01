@@ -55,8 +55,8 @@ export default class Example extends PureComponent {
           <Area
             type="monotone"
             dataKey="uv"
-            stroke="#fc8019"
-            fill="#fc8019"
+            stroke="#6FCF97"
+            fill="#6FCF97"
             strokeWidth={2}
           />
         </AreaChart>

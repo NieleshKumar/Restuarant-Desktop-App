@@ -34,7 +34,7 @@ class ApexLine4 extends React.Component {
 
         stroke: {
           width: [4, 4, 4],
-          colors: ["#fc8019", "#1EA7C5", "#FF9432"],
+          colors: ["#6FCF97", "#1EA7C5", "#FF9432"],
           curve: "straight",
         },
         legend: {
@@ -57,14 +57,14 @@ class ApexLine4 extends React.Component {
             "Dec",
           ],
         },
-        colors: ["#fc8019", "#1EA7C5", "#FF9432"],
+        colors: ["#6FCF97", "#1EA7C5", "#FF9432"],
 
         markers: {
           size: [8, 8, 6],
           strokeWidth: [0, 0, 4],
-          strokeColors: ["#fc8019", "#1EA7C5", "#FF9432"],
+          strokeColors: ["#6FCF97", "#1EA7C5", "#FF9432"],
           border: 0,
-          colors: ["#fc8019", "#1EA7C5", "#fff"],
+          colors: ["#6FCF97", "#1EA7C5", "#fff"],
           hover: {
             size: 10,
           },

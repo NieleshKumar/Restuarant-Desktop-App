@@ -42,10 +42,10 @@
     border-radius: 10px;
     display: inline-block;
     background-color: #fff;
-	color: #FC8019;
+	color: #6FCF97;
 }
 .filter-pagination button:hover{
-	background:	#FC8019;
+	background:	#6FCF97;
 	color:#fff;
 }
 .filter-pagination button[disabled]{
@@ -53,7 +53,7 @@
 	cursor: default;
 }
 .filter-pagination button[disabled]:hover{
-	background:#FC8019;
+	background:#6FCF97;
 	opacity:0.5;
 	color:#fff;
 }

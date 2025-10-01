@@ -151,7 +151,7 @@ const handleSendMessage = () => {
                                     <div className="name" style={{ display: 'flex' , marginLeft: '1rem'}}>
                                         <h4 className="name mb-2">Order {orderIdText?.slice(0, -4)}</h4>
                                         <h4 style={{
-                                            backgroundColor: "#FC8019",
+                                            backgroundColor: "#6FCF97",
                                             color: 'white',
                                             marginLeft: '0.2rem',
                                             marginTop: '-0.2rem',

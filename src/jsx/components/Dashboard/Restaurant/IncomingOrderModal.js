@@ -59,7 +59,7 @@ export default function IncomingOrderModal() {
                                             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                                                 <h4 className="font-w500">Order #{selectedOrder?.orderId ? `${selectedOrder?.orderId}`?.slice(0, -4) : ''}</h4>
                                                 <h4 style={{
-                                                    backgroundColor: "#FC8019",
+                                                    backgroundColor: "#6FCF97",
                                                     color: 'white',
                                                     marginLeft: '0.1rem',
                                                     padding: '0.2rem',

@@ -662,4 +662,8 @@ export async function displayNotification(remoteMessage = null, callback = () =>
   })
 }
 
+export const printOrder = async () => {
+  
+}
+
 export const deepClone = obj => JSON.parse(JSON.stringify(obj))

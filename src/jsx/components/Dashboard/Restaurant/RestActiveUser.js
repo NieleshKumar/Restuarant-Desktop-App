@@ -54,7 +54,7 @@ export const data = {
     datasets: [
         {        
             label: "My First dataset",
-            backgroundColor: "#fc8019",
+            backgroundColor: "#6FCF97",
             //strokeColor: "rgba(255,255,255,0.3)",
             pointColor: "rgba(0,0,0,0)",
             //pointStrokeColor: "rgba(58,223,174,1)",

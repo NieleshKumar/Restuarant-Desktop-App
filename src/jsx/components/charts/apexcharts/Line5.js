@@ -33,7 +33,7 @@ class ApexLine5 extends React.Component {
         },
         stroke: {
           width: [2, 2],
-          colors: ["#fc8019", "#709fba"],
+          colors: ["#6FCF97", "#709fba"],
           curve: "straight",
         },
         legend: {
@@ -46,7 +46,7 @@ class ApexLine5 extends React.Component {
             );
           },
           markers: {
-            fillColors: ["#fc8019", "#709fba"],
+            fillColors: ["#6FCF97", "#709fba"],
             width: 19,
             height: 19,
             strokeWidth: 0,
@@ -56,7 +56,7 @@ class ApexLine5 extends React.Component {
         markers: {
           size: 6,
           border: 0,
-          colors: ["#fc8019", "#709fba"],
+          colors: ["#6FCF97", "#709fba"],
           hover: {
             size: 6,
           },
@@ -77,7 +77,7 @@ class ApexLine5 extends React.Component {
           },
         },
         fill: {
-          colors: ["#fc8019", "#709fba"],
+          colors: ["#6FCF97", "#709fba"],
           type: "solid",
           opacity: 0.07,
         },

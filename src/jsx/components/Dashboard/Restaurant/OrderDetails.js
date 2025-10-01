@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import React, { useContext, useState } from 'react'
 
 import { Link, useNavigation } from "react-router-dom";
 import { Tab, Nav, ListGroup, Spinner } from 'react-bootstrap';
@@ -63,6 +63,10 @@ export default function OrderDetails({
         loading: cancelLoading
     } = useCancelOrder()
 
+    const [printing, setPrinting] = useState(false)
+    const [printError, setPrintError] = useState(null)
+    const [printSuccess, setPrintSuccess] = useState(null)
+
     const { loading: loadingPrepared } = useOrderPrepared()
     const { refundOrder, loading: refundLoading } = useRefundOrder()
     let orderData = selectedOrder
@@ -90,18 +94,38 @@ export default function OrderDetails({
         })
       }
 
+      const handlePrintOrder = async () => {
+        setPrinting(true)
+        printOrder().then(res => {
+          setPrintError(null)
+          setPrintSuccess(res)
+          setPrinting(false)
+        }).finally(() => {
+          setPrinting(false)
+        })
+      }
+
     return (
         <div className="col-xl-8">
                         <div className="card border-0">
                             <h4 className="cate-title mb-sm-3 mb-2 mt-xl-0 mt-3">Order Details</h4>
                             <div className="card h-auto">
-                                <div className="card-body">
+                                <div className="card-body justify-content-between">
+                                    <div className="d-flex align-items-center justify-content-between flex-wrap">
+
                                     <Button className="me-2 mb-2 align-self-end" variant="info" disabled={refreshing} onClick={refreshOrder}>
                                         <span className="btn-icon-start text-info">
                                             {refreshing ? <i className="fa fa-save color-save" /> : <i className="fa fa-refresh color-info" />}
                                         </span>
                                         {refreshing ? "Refreshing" : "Refresh Order" }
                                     </Button>
+                                    <Button className="me-2 mb-2 align-self-end" variant="info" disabled={printing} onClick={handlePrintOrder}>
+                                        <span className="btn-icon-start text-info">
+                                            {printing ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> : <i className="fa fa-print color-info" />}
+                                        </span>
+                                        {printing ? "Printing..." : "Print Order" }
+                                    </Button>
+                                    </div>
                                 {orderData?.riderUnavailable ?
                                     <div className="mb-4 align-items-center justify-content-center" style={{textAlign: 'center'}}>
                                         <span className="font-w600 fs-5 text-red" style={{alignSelf: 'center'}}> &#9888; Rider unavailable. Please do not cook until rider is found</span>
@@ -113,7 +137,7 @@ export default function OrderDetails({
                                             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                                                 <h4 className="font-w500">Order #{selectedOrder?.orderId ? `${selectedOrder?.orderId}`?.slice(0, -4) : ''}</h4>
                                                 <h4 style={{
-                                                    backgroundColor: "#FC8019",
+                                                    backgroundColor: "#6FCF97",
                                                     color: 'white',
                                                     marginLeft: '0.1rem',
                                                     padding: '0.2rem',
@@ -126,7 +150,7 @@ export default function OrderDetails({
                                             <div style={{ display: 'flex', alignItems: 'center' }}>
                                                 <h4 className="font-w500">Status: </h4>
                                                 <h4 style={{
-                                                    backgroundColor: "#FC8019",
+                                                    backgroundColor: "#6FCF97",
                                                     color: 'white',
                                                     marginLeft: '0.1rem',
                                                     padding: '0.2rem',
