@@ -1,7 +1,7 @@
-import React, { useContext, useEffect } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import { Button, Container, Modal } from 'react-bootstrap'
 import { Restaurant } from '../../../../context'
-import { rupeeSymbol } from '../../../../utilities/constants'
+import { AUTO_ACCEPT_INTERVAL, rupeeSymbol } from '../../../../utilities/constants'
 import { Link } from 'react-router-dom'
 import useAcceptOrder from '../../../../api/useAcceptOrder'
 import { spaces } from '../../../../utilities/commonUtilities'
@@ -26,7 +26,9 @@ export default function IncomingOrderModal() {
         refundAmount,
         setRefundAmount,
         showAcceptOrderModal,
-        setShowAcceptOrderModal
+        setShowAcceptOrderModal,
+        autoAccept,
+        autoAcceptTime
     } = useContext(Restaurant.Context)
 
 
@@ -35,6 +37,45 @@ export default function IncomingOrderModal() {
         error: acceptError,
         loading: acceptLoading
     } = useAcceptOrder()
+
+    
+    const intervalRef = useRef(null); // store interval ID
+    const [timeLeft, setTimeLeft] = useState(autoAcceptTime ? AUTO_ACCEPT_INTERVAL : 0)
+    const percent = ((AUTO_ACCEPT_INTERVAL - timeLeft) / AUTO_ACCEPT_INTERVAL) * 100;
+
+
+    const handleAcceptOrder = () => {
+        acceptOrder(selectedOrder, autoAcceptTime, ()=> {})
+        setShowIncomingOrderModal(false)
+        clearInterval(intervalRef.current);
+    }
+
+    useEffect(() => {
+        if(!autoAccept) return
+        if (timeLeft <= 0) {
+            if (showIncomingOrderModal) {
+              handleAcceptOrder();
+            }
+            clearInterval(intervalRef.current); // stop when finished
+            return;
+          }
+      
+          intervalRef.current = setInterval(() => {
+            setTimeLeft((prev) => prev - 1);
+          }, 1000);
+      
+          return () => clearInterval(intervalRef.current);
+      }, [timeLeft]);
+
+    useEffect(() => {
+        if(!autoAccept) return
+        if(selectedOrder && autoAccept){
+            setTimeLeft(AUTO_ACCEPT_INTERVAL)
+        }
+        if(!selectedOrder){
+            clearInterval(intervalRef.current);
+        }
+    }, [selectedOrder])
 
     return (
         <Modal className="fade" show={showIncomingOrderModal} centered>
@@ -124,9 +165,15 @@ export default function IncomingOrderModal() {
                 >
                     Reject order
                 </Button>
-                <Button variant="primary" onClick={() => setShowAcceptOrderModal(true)}>
-                    {acceptLoading ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> : "Accept"}
+                <Button variant="primary" onClick={() => {
+                    setTimeLeft(0)
+                    setShowAcceptOrderModal(true)
+                    }}>
+                    {acceptLoading ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> :  autoAccept ? 
+                    `Accepting in ${timeLeft} sec.` :
+                     "Accept"}
                 </Button>
+                
             </Modal.Footer>
         </Modal>
     )

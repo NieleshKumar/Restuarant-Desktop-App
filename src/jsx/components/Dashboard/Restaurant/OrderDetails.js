@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import React, { useContext, useRef, useState } from 'react'
 
 import { Link, useNavigation } from "react-router-dom";
 import { Tab, Nav, ListGroup, Spinner } from 'react-bootstrap';
@@ -17,7 +17,9 @@ import { Restaurant } from '../../../../context';
 import swal from 'sweetalert';
 import { roundNumber, spaces } from '../../../../utilities/commonUtilities';
 import { toast } from 'react-toastify';
+import { generatePrintCommands } from '../../../../utilities/printUtilities';
 
+import * as JSPM from "jsprintmanager";
 export default function OrderDetails({
     orderPrepared = () => null,
     setActiveTab = () => null,
@@ -63,6 +65,13 @@ export default function OrderDetails({
         loading: cancelLoading
     } = useCancelOrder()
 
+    const divRef = useRef();
+
+    const [print, setPrint] = useState(false)
+    const [printLoading, setPrintLoading] = useState(false)
+    const [printError, setPrintError] = useState(false)
+    const [printSuccess, setPrintSuccess] = useState(false)
+
     const { loading: loadingPrepared } = useOrderPrepared()
     const { refundOrder, loading: refundLoading } = useRefundOrder()
     let orderData = selectedOrder
@@ -90,18 +99,58 @@ export default function OrderDetails({
         })
       }
 
+    const handlePrint = async () => {
+        if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open) {
+            alert("JSPM is not connected. Please ensure JSPrintManager is running.");
+            return;
+        }
+
+        try {
+            // get all connected printers and run a foreach lopp
+            const printers = await JSPM.JSPrintManager.getPrinters();
+            for(const printer of printers){
+                
+                const cpj = new JSPM.ClientPrintJob();
+                cpj.clientPrinter = new JSPM.InstalledPrinter(printer);
+                let text = generatePrintCommands({
+                    order: selectedOrder,
+                    orderData
+                })
+                // Send as raw printer commands
+                cpj.binaryPrinterCommands = text;
+    
+                await cpj.sendToClient();
+                // console.log("Receipt print job sent successfully!");
+            }
+        }
+        catch (e) {
+            console.error(e);
+            return;
+        }
+
+    }    
+
     return (
         <div className="col-xl-8">
                         <div className="card border-0">
                             <h4 className="cate-title mb-sm-3 mb-2 mt-xl-0 mt-3">Order Details</h4>
                             <div className="card h-auto">
                                 <div className="card-body">
+                                    <div className="d-flex align-items-center justify-content-between flex-wrap">
+
                                     <Button className="me-2 mb-2 align-self-end" variant="info" disabled={refreshing} onClick={refreshOrder}>
                                         <span className="btn-icon-start text-info">
                                             {refreshing ? <i className="fa fa-save color-save" /> : <i className="fa fa-refresh color-info" />}
                                         </span>
                                         {refreshing ? "Refreshing" : "Refresh Order" }
                                     </Button>
+                                    <Button className="me-2 mb-2 align-self-end" variant="info" disabled={printLoading} onClick={handlePrint}>
+                                        <span className="btn-icon-start text-info">
+                                            {printLoading ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> : <i className="fa fa-print color-info" />}
+                                        </span>
+                                        {printLoading ? "Printing..." : "Print" }
+                                    </Button>
+                                    </div>
                                 {orderData?.riderUnavailable ?
                                     <div className="mb-4 align-items-center justify-content-center" style={{textAlign: 'center'}}>
                                         <span className="font-w600 fs-5 text-red" style={{alignSelf: 'center'}}> &#9888; Rider unavailable. Please do not cook until rider is found</span>

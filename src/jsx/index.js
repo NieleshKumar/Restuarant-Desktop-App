@@ -133,6 +133,7 @@ import { useChatScreen } from "../api/useChatScreen";
 import Message from "./components/Dashboard/Message";
 import axios from "axios";
 import swal from "sweetalert";
+import useAcceptOrder from "../api/useAcceptOrder";
 
 
 
@@ -292,8 +293,14 @@ function MainLayout(){
     setChatMessages,
     setPendingOrders,
     pendingOrders,
+    autoAccept
 } = useRestaurantContext()
 const {userData, setUserData} = useAuthContext()
+const {
+  acceptOrder,
+  error: acceptError,
+  loading: acceptLoading
+} = useAcceptOrder()
 const {
   getChatImage
 } = useChatScreen()
@@ -480,7 +487,7 @@ const showNotification = async (message) => {
 
   // Check notification permission
   if (Notification.permission === "granted") {
-    notification = new Notification("New Order", {
+    notification = new Notification(`New Order${autoAccept ? ' (Auto Accepted)' : ''}`, {
       body: message,
       icon: "/mainLogo.png", // Add your icon path,
       // requireInteraction: true
@@ -490,12 +497,20 @@ const showNotification = async (message) => {
     // Request permission
     const permission = await Notification.requestPermission();
     if (permission === "granted") {
-      notification = new Notification("New Order", {
+      notification = new Notification(`New Order${autoAccept ? ' (Auto Accepted)' : ''}`, {
         body: message,
         icon: "/mainLogo.png", // Add your icon path
         requireInteraction: true
       });
     }
+  }
+
+  if(autoAccept){
+    getFirstMessage().then(message => {
+      if(message){
+        handleIncomingMessage(message)
+      }
+    })
   }
 
   // When user clicks on the notification

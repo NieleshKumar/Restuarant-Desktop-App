@@ -371,3 +371,6 @@ export const baseItemData = {
   }
 
   export const orderInfoUrl = `${BASE_URL}orders/orderInfo`
+
+
+  export const AUTO_ACCEPT_INTERVAL = 15

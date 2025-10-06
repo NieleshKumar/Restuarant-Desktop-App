@@ -23,6 +23,8 @@ const Provider = props => {
   const [selectedRestaurant, setSelectedRestaurant] = useState(0)
   
   const online = userData?.restaurantLogin?.isAvailable
+  const [autoAccept, setAutoAccept] = useState(false)
+  const [autoAcceptTime, setAutoAcceptTime] = useState(20)
   const [rushHour, setRushHour] = useState(userData?.restaurantLogin?.rushHour)
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -34,6 +36,7 @@ const Provider = props => {
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [showIncomingOrderModal, setShowIncomingOrderModal] = useState(false)
   const [showAcceptOrderModal, setShowAcceptOrderModal] = useState(false)
+  const [showAutoAcceptModal, setShowAutoAcceptModal] = useState(false)
     const [showRejectModal, setShowRejectModal] = useState(false)
     const [showRefundModal, setShowRefundModal] = useState(false)
     const [cookingIndex, setCookingIndex] = useState(null)
@@ -363,7 +366,13 @@ const Provider = props => {
         chatMessages,
         setChatMessages,
         fetchOrderInfo,
-        getOrderInfo
+        getOrderInfo,
+        autoAccept,
+        setAutoAccept,
+        autoAcceptTime,
+        setAutoAcceptTime,
+        showAutoAcceptModal,
+        setShowAutoAcceptModal
       }}>
       {props.children}
     </Context.Provider>

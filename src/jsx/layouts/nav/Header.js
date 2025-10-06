@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Dropdown } from "react-bootstrap";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
+import JSPM, { ClientPrintJob, DefaultPrinter, FileSourceType, JSPrintManager, PrintFile, PrintFileTXT, WSStatus } from "jsprintmanager";
 /// Scroll
 //import PerfectScrollbar from "react-perfect-scrollbar";
 
@@ -20,6 +21,7 @@ import { useAuthContext } from "../../../context/auth";
 import { useRestaurantContext } from "../../../context/restaurant";
 import { setNextTimer } from "../../../utilities/commonUtilities";
 import swal from "sweetalert";
+import { AUTO_ACCEPT_INTERVAL } from "../../../utilities/constants";
 
 const LocationIcon = <i className="fa-solid fa-location-dot mx-2 " />;
 
@@ -48,7 +50,11 @@ const Header = ({ onNote }) => {
 		updateOnline,
 		changeViewOnlyMode,
 		data,
-		setData
+		setData,
+		autoAccept,
+        setAutoAccept,
+		showAutoAcceptModal,
+        setShowAutoAcceptModal
 	}
 		= useRestaurantContext()
 
@@ -105,12 +111,57 @@ const Header = ({ onNote }) => {
 	}
 	
 
+	const handleAutoaccept = () => {
+		// setAutoAccept(!autoAccept)
+		// show a prompt message to tell the user that if he turns on, it will automatically accept after 15 seconds ofreceiving order 
+		 // if he turns off , tell him that that the user has to manually accept the order
+
+		 if(autoAccept){
+			swal({
+				title: "Turn Off Auto Accept?",
+				text:
+					"Orders should be manually accepted!!",
+				buttons: true,
+				dangerMode: true,
+			}).then((res) => {
+				if (res) {
+					setAutoAccept(false)
+				} else {
+				}
+			})
+		}else{
+			swal({
+				title: "Turn On Auto Accept?",
+				text:
+					`Orders will be automatically accepted after ${AUTO_ACCEPT_INTERVAL} secs.`,
+				buttons: true,
+				dangerMode: true,
+			}).then((res) => {
+				if (res) {
+					setShowAutoAcceptModal(true)
+				} else {
+				}
+			})
+		}
+		
+			
+	}
+
+	useEffect(() => {
+		if(!liveMode){
+			setAutoAccept(false)
+		}else{
+			// handleAutoaccept()
+		}
+
+	},[userData?.restaurantLogin?.fcmToken])
+
 
     useEffect(() => {
         if(userData){
-                if(!userData?.restaurantLogin?.fcmToken?.includes(fcmToken)){
+                if(!liveMode){
                     handleViewOnly()
-                }
+				}
 
             
         }
@@ -156,6 +207,26 @@ const Header = ({ onNote }) => {
 		}
 	}
 
+
+	useEffect(() => {
+		try {
+			
+			// Initialize JSPrintManager
+			JSPrintManager.auto_reconnect = false;
+			JSPrintManager.start();
+		
+			JSPrintManager.WS.onStatusChanged = () => {
+			  if (JSPrintManager.websocket_status === WSStatus.Open) {
+				console.log("JSPM connected.");
+			  } else {
+				console.warn("JSPM not connected.");
+			  }
+			};
+		} catch (error) {
+			console.log(error)
+		}
+	},[])
+
 	//const [searchBut, setSearchBut] = useState(false);	
 	//var path = window.location.pathname.split("/");
 	//var name = path[path.length - 1].split("-");
@@ -188,7 +259,7 @@ const Header = ({ onNote }) => {
 					<div className="container d-block my-0">
 						<div className="d-flex align-items-center justify-content-sm-between justify-content-end">
 							<div className="header-left">
-								<div className="nav-item d-flex align-items-center justify-content-center" style={{width: '39.875rem'}}>
+								<div className="nav-item d-flex align-items-center justify-content-center" style={{width: '35rem'}}>
 									<div style={{
 										alignItems: "center",
 										justifyContent: 'center',
@@ -211,24 +282,7 @@ const Header = ({ onNote }) => {
 											{userData?.restaurantLogin?.restaurantName}
 										</h3>
 									</div>
-									<div className="d-flex justify-content-center">
-										<h6
-											title={userData?.restaurantLogin?.address}
-											style={
-												{
-													color: 'white',
-													marginLeft: '0.1rem',
-													padding: '0.2rem',
-													paddingLeft: '0.5rem',
-													paddingRight: '0.5rem',
-													borderRadius: '0.5rem',
-													alignSelf: 'center',
-													justifyContent: 'center',
-													whiteSpace: 'nowrap',
-													textOverflow: 'ellipsis'
-												}}
-										>{userData?.restaurantLogin?.address?.slice(0,80)}...</h6>
-									</div>
+									
 									</div>	
 								</div>
 							</div>
@@ -262,18 +316,42 @@ const Header = ({ onNote }) => {
 									<input className="form-check-input"
 										type="checkbox"
 										role="switch"
-										checked={userData?.restaurantLogin?.fcmToken?.includes(fcmToken)}
+										checked={liveMode}
 										onChange={(e) => handleViewOnly(e.target.checked)}
 										color="red" style={{
 											// backgroundColor:'#20203c'
 										}} id="flexSwitchCheckDefault" />
 									<label className="form-check-label" >{
-										userData?.restaurantLogin?.fcmToken?.includes(fcmToken) ? 
+										liveMode ? 
 										"Live Mode":
 										"Silent Mode"
 									}</label>
 								</div>
 							</div> 
+							{liveMode && false? <div style={{
+								backgroundColor: 'white',
+								padding: '0.5rem',
+								paddingLeft: '1rem',
+								paddingRight: '1rem',
+								borderRadius: '1rem',
+							}}>
+								<div className="form-check form-switch" >
+									<input className="form-check-input"
+										type="checkbox"
+										role="switch"
+										checked={autoAccept}
+										onChange={handleAutoaccept}
+										color="red" style={{
+											// backgroundColor:'#20203c'
+										}} id="flexSwitchCheckDefault" />
+									<label className="form-check-label" >
+										
+										Auto Accept
+										
+									</label>
+								</div>
+							</div> : null	}
+							
 							<ul className="navbar-nav header-right">
 								<li>
 									<div className=" header-profile2 " style={{backgroundColor: 'white'}}>
