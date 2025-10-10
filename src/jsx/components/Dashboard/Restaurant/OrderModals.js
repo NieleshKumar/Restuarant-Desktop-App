@@ -12,7 +12,6 @@ export default function OrderModals() {
         <AcceptOrderModal />
         <RefundOrderModal/>
         <RejectOrderModal/>
-        <IncomingOrderModal/>
         <AutoAcceptOrderModal />
     </div>
   )

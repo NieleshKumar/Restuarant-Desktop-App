@@ -54,7 +54,9 @@ const Header = ({ onNote }) => {
 		autoAccept,
         setAutoAccept,
 		showAutoAcceptModal,
-        setShowAutoAcceptModal
+        setShowAutoAcceptModal,
+		printerConnected,
+        setPrinterConnected
 	}
 		= useRestaurantContext()
 
@@ -217,8 +219,10 @@ const Header = ({ onNote }) => {
 		
 			JSPrintManager.WS.onStatusChanged = () => {
 			  if (JSPrintManager.websocket_status === WSStatus.Open) {
+				setPrinterConnected(true);
 				console.log("JSPM connected.");
 			  } else {
+				setPrinterConnected(false);
 				console.warn("JSPM not connected.");
 			  }
 			};

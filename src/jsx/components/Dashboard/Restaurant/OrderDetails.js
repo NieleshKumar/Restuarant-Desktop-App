@@ -50,6 +50,8 @@ export default function OrderDetails({
         getOrderInfo,
         data, 
         setData,
+        printerConnected,
+        setPrinterConnected
     } = useContext(Restaurant.Context)
 
     const refreshing = loading
@@ -144,12 +146,12 @@ export default function OrderDetails({
                                         </span>
                                         {refreshing ? "Refreshing" : "Refresh Order" }
                                     </Button>
-                                    <Button className="me-2 mb-2 align-self-end" variant="info" disabled={printLoading} onClick={handlePrint}>
-                                        <span className="btn-icon-start text-info">
-                                            {printLoading ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> : <i className="fa fa-print color-info" />}
-                                        </span>
-                                        {printLoading ? "Printing..." : "Print" }
-                                    </Button>
+                            {printerConnected ? <Button className="me-2 mb-2 align-self-end" variant="info" disabled={printLoading} onClick={handlePrint}>
+                                <span className="btn-icon-start text-info">
+                                    {printLoading ? <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> : <i className="fa fa-print color-info" />}
+                                </span>
+                                {printLoading ? "Printing..." : "Print"}
+                            </Button> : null}
                                     </div>
                                 {orderData?.riderUnavailable ?
                                     <div className="mb-4 align-items-center justify-content-center" style={{textAlign: 'center'}}>

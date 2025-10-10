@@ -44,6 +44,8 @@ const Provider = props => {
     const [refundIndex, setRefundIndex] = useState(null)
     const [refundAmount, setRefundAmount] = useState(null)
     const [chatMessages, setChatMessages] = useState({})
+    const [printerConnected, setPrinterConnected] = useState(false)
+    const successAudio = new Audio("./IncomingOrder.mp3");
 
   useEffect(() => {
     setUserEdited(!isEqual(intialUserData,editedUserData))
@@ -372,7 +374,10 @@ const Provider = props => {
         autoAcceptTime,
         setAutoAcceptTime,
         showAutoAcceptModal,
-        setShowAutoAcceptModal
+        setShowAutoAcceptModal,
+        printerConnected,
+        setPrinterConnected,
+        successAudio
       }}>
       {props.children}
     </Context.Provider>

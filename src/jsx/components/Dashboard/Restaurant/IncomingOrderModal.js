@@ -28,7 +28,8 @@ export default function IncomingOrderModal() {
         showAcceptOrderModal,
         setShowAcceptOrderModal,
         autoAccept,
-        autoAcceptTime
+        autoAcceptTime,
+        successAudio
     } = useContext(Restaurant.Context)
 
 
@@ -42,6 +43,23 @@ export default function IncomingOrderModal() {
     const intervalRef = useRef(null); // store interval ID
     const [timeLeft, setTimeLeft] = useState(autoAcceptTime ? AUTO_ACCEPT_INTERVAL : 0)
     const percent = ((AUTO_ACCEPT_INTERVAL - timeLeft) / AUTO_ACCEPT_INTERVAL) * 100;
+    
+
+
+    const startSound = () => {
+        successAudio.loop = true; // 🔁 repeat indefinitely
+        successAudio.volume = 0.9;
+
+        // Play the sound
+        successAudio.play().catch((err) => {
+            console.warn("Autoplay blocked:", err);
+        });
+    };
+
+      const stopSound = () => {
+        successAudio.pause();
+        successAudio.currentTime = 0;
+      };
 
 
     const handleAcceptOrder = () => {
@@ -49,6 +67,18 @@ export default function IncomingOrderModal() {
         setShowIncomingOrderModal(false)
         clearInterval(intervalRef.current);
     }
+
+    
+
+    useEffect(() => {
+        if (showIncomingOrderModal) {
+          startSound();
+        } else {
+          stopSound();
+        }
+    },[showIncomingOrderModal])
+
+    
 
     useEffect(() => {
         if(!autoAccept) return
@@ -161,11 +191,17 @@ export default function IncomingOrderModal() {
             <Modal.Footer>
                 <Button
                     variant="danger light"
-                    onClick={() => setShowRejectModal(true)}
+                    onClick={(e) => {
+                        e.preventDefault()
+                        stopSound()
+                        setShowRejectModal(true)}
+                    }
                 >
                     Reject order
                 </Button>
-                <Button variant="primary" onClick={() => {
+                <Button variant="primary" onClick={(e) => {
+                    e.preventDefault()
+                    stopSound()
                     setTimeLeft(0)
                     setShowAcceptOrderModal(true)
                     }}>
